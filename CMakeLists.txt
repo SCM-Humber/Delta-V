@@ -1,0 +1,54 @@
+cmake_minimum_required(VERSION 3.21)
+
+set(CMAKE_TOOLCHAIN_FILE "/Users/skudd/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
+
+project(Middlestone VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Fetch Git Version
+find_package(Git QUIET)
+if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+    execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} OUTPUT_VARIABLE GIT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} OUTPUT_VARIABLE GIT_HASH OUTPUT_STRIP_TRAILING_WHITESPACE)
+else()
+    set(GIT_VERSION "v0.0.0-unknown")
+    set(GIT_HASH "unknown")
+endif()
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/game/include/Core/Version.h ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
+
+find_package(raylib 5.5 CONFIG REQUIRED)
+find_package(imgui CONFIG REQUIRED)
+find_package(glfw3 CONFIG REQUIRED)
+
+set(SOURCES
+    game/src/main.cpp
+    game/src/core/Engine.cpp
+    game/src/core/DisplayManager.cpp
+    game/src/core/SceneManager.cpp
+    vendor/rlImGui/rlImGui.cpp
+    game/src/scenes/TestScene.cpp
+)
+
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/game/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE raylib imgui::imgui glfw)
+
+if(APPLE)
+    target_link_libraries(${PROJECT_NAME} PRIVATE
+            "-framework Cocoa"
+            "-framework IOKit"
+            "-framework CoreVideo"
+            "-framework OpenGL"
+            "-framework CoreFoundation"
+            "-framework AppKit"
+    )
+endif()

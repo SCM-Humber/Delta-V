@@ -1,0 +1,15 @@
+{
+  "name": "middlestone",
+  "version": "0.1.0",
+  "builtin-baseline": "0c8f465c549616e897a34b9393054931fda6339c",
+  "dependencies": [
+    "raylib",
+    "imgui"
+  ],
+  "overrides": [
+    {
+      "name": "raylib",
+      "version": "5.5"
+    }
+  ]
+}
