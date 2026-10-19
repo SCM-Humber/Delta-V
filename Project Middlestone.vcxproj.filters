@@ -39,6 +39,9 @@
     <ClInclude Include="vendor\rlImGui\rlImGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\core\Version.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">

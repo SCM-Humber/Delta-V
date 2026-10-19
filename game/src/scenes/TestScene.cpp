@@ -9,8 +9,8 @@
 // ----------------------------------------------------------------------------
 void TestScene::Init() {
     // We assume a 1920x1080 virtual resolution as defined in Engine.cpp
-    playerPos = { 1920.0f / 2.0f, 1080.0f / 2.0f };
-    playerSpeed = 400.0f; // Pixels per second
+    playerPos = { 3840.0f / 2.0f, 2160.0f / 2.0f };
+    playerSpeed = 800.0f; // Pixels per second
     playerColor = RED;
     showInstructions = true;
 
@@ -56,10 +56,10 @@ void TestScene::FixedUpdate(float fixedDeltaTime) {
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) playerPos.x += playerSpeed * fixedDeltaTime;
 
     // Basic bounds checking against our 1920x1080 virtual resolution
-    if (playerPos.x < 50) playerPos.x = 50;
-    if (playerPos.x > 1920 - 50) playerPos.x = 1920 - 50;
-    if (playerPos.y < 50) playerPos.y = 50;
-    if (playerPos.y > 1080 - 50) playerPos.y = 1080 - 50;
+    if (playerPos.x < 100) playerPos.x = 100;
+    if (playerPos.x > 3840 - 100) playerPos.x = 3840 - 100;
+    if (playerPos.y < 100) playerPos.y = 100;
+    if (playerPos.y > 2160 - 100) playerPos.y = 2160 - 100;
 }
 
 // ----------------------------------------------------------------------------
@@ -69,14 +69,16 @@ void TestScene::FixedUpdate(float fixedDeltaTime) {
 // automatically scaled and letterboxed by the DisplayManager.
 // ----------------------------------------------------------------------------
 void TestScene::Draw() {
+    DrawRectangleV({ 0, 0 }, { 3840, 2160 }, DARKGRAY);
+
     // Draw the player
-    DrawRectangleV({playerPos.x - 50, playerPos.y - 50}, {100, 100}, playerColor);
+    DrawRectangleV({playerPos.x - 100, playerPos.y - 100}, {200, 200}, playerColor);
 
     if (showInstructions) {
         // These coordinates are relative to the 1920x1080 virtual space
-        DrawText("Use WASD to move", 50, 50, 40, LIGHTGRAY);
-        DrawText("Press SPACE to test scene transition", 50, 100, 40, LIGHTGRAY);
-        DrawText("Press H to hide these instructions", 50, 150, 40, LIGHTGRAY);
+        DrawText("Use WASD to move", 100, 100, 80, LIGHTGRAY);
+        DrawText("Press SPACE to test scene transition", 100, 200, 80, LIGHTGRAY);
+        DrawText("Press H to hide these instructions", 100, 300, 80, LIGHTGRAY);
     }
 }
 
@@ -87,7 +89,6 @@ void TestScene::Draw() {
 // native desktop resolution, meaning your debug text is never stretched or pixelated.
 // ----------------------------------------------------------------------------
 void TestScene::DrawDebugUI() {
-#ifndef NDEBUG
     // Create a debug panel specific to this scene
     ImGui::Begin("Test Scene Debug");
 
@@ -98,7 +99,7 @@ void TestScene::DrawDebugUI() {
     ImGui::Separator();
 
     // Create interactive sliders that directly modify scene variables
-    ImGui::SliderFloat("Speed", &playerSpeed, 100.0f, 1000.0f);
+    ImGui::SliderFloat("Speed", &playerSpeed, 100.0f, 1600.0f);
     
     // ImGui colors are 0.0f to 1.0f floats, Raylib uses 0 to 255 bytes.
     // We convert them to allow ImGui's color picker to alter the Raylib Color.
@@ -153,7 +154,6 @@ void TestScene::DrawDebugUI() {
     if (vsyncEnabled) ImGui::EndDisabled();
 
     ImGui::End();
-#endif
 }
 
 // ----------------------------------------------------------------------------

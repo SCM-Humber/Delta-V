@@ -8,10 +8,10 @@ public:
     void BeginRender();
     void EndRenderAndScale();
     
-    RenderTexture2D GetTarget() const { return target; }
+    RenderTexture2D GetTarget() const { return viewport; }
     
 private:
-    RenderTexture2D target;
-    int virtualWidth;
-    int virtualHeight;
+    RenderTexture2D viewport;
+    int viewportWidth;
+    int viewportHeight;
 };

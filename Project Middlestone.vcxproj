@@ -142,6 +142,7 @@
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Scene.h" />
     <ClInclude Include="game\include\core\SceneManager.h" />
+    <ClInclude Include="game\include\core\Version.h" />
     <ClInclude Include="game\include\scenes\TestScene.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
