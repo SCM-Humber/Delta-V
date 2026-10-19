@@ -40,7 +40,12 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/generated
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE raylib imgui::imgui glfw)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    raylib
+    imgui::imgui
+    glfw
+    box2d::box2d
+)
 
 if(APPLE)
     target_link_libraries(${PROJECT_NAME} PRIVATE
