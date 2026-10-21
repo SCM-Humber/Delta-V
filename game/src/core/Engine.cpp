@@ -3,6 +3,7 @@
 #include "rlImgui/rlImGui.h"
 #include <imgui.h>
 #include "scenes/TestScene.h"
+#include "scenes/MenuScene.h"
 
 bool Engine::Initialize() {
     // Create the game viewport, set its internal resolution, and the window title.
@@ -39,33 +40,45 @@ void Engine::Run() {
         // Add the current frametime to the accumulator
         accumulator += frameTime;
 
-        // 1. Physics & Logic Updates
+        // Once the accumulator becomes greater than the fixed tickrate...
         while (accumulator >= FIXED_TIME_STEP) {
+            // ... run the current scene's FixedUpdate and pass it FIXED_TIME_STEP ...
             scenes.FixedUpdate(FIXED_TIME_STEP);
+            // ... and then subtract FIXED_TIME_STEP from the accumulator.
             accumulator -= FIXED_TIME_STEP;
-        }
+        } // Loop until the accumulator is no longer greater than the fixed tickrate.
+
+        // Run the current scene's normal on-frame update function.
         scenes.Update(frameTime);
 
-        // 2. Rendering
+        // Begin rendering with Raylib and clear the screen.
         BeginDrawing();
         ClearBackground(BLACK);
         
+        // Create the display viewport.
         display.BeginRender();
+            // Render everything here to the display viewport.
+            // In this case we're calling the current scene's Render function.
             scenes.Draw();
+        // Finalize the display viewport, and then scale it proportionally to the window.
         display.EndRenderAndScale();
         
-        // 3. ImGui on top at native resolution
+        // Debug functions we don't want available in release builds go in here.
         #ifndef NDEBUG
+            // Initialize ImGui
             rlImGuiBegin();
+                // Render the current scene's debug UI.
                 scenes.DrawDebugUI();
             rlImGuiEnd();
         #endif
 
-            EndDrawing();
+        // End Raylib rendering
+        EndDrawing();
     }
 }
 
 void Engine::Shutdown() {
+    // Clean everything up so the game doesn't memory leak and explode.
     scenes.Unload();
     rlImGuiShutdown();
     display.Shutdown();

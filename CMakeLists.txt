@@ -22,6 +22,7 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/game/include/Core/Version.h ${CMAKE_C
 find_package(raylib 5.5 CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED)
 
 set(SOURCES
     game/src/main.cpp
@@ -29,7 +30,8 @@ set(SOURCES
     game/src/core/DisplayManager.cpp
     game/src/core/SceneManager.cpp
     vendor/rlImGui/rlImGui.cpp
-    game/src/scenes/TestScene.cpp
+        game/src/scenes/TestScene.cpp
+        game/src/scenes/MenuScene.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
