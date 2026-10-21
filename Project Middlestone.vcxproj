@@ -142,6 +142,10 @@
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Scene.h" />
     <ClInclude Include="game\include\core\SceneManager.h" />
+    <ClInclude Include="game\include\entities\PlayerShip.h" />
+    <ClInclude Include="game\include\level\Level.h" />
+    <ClInclude Include="game\include\level\Levels.h" />
+    <ClInclude Include="game\include\scenes\PlayerTest.h" />
     <ClInclude Include="game\include\scenes\TestScene.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
@@ -152,7 +156,11 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="game\src\core\SceneManager.cpp" />
+    <ClCompile Include="game\src\entities\PlayerShip.cpp" />
+    <ClCompile Include="game\src\level\Level.cpp" />
+    <ClCompile Include="game\src\level\Levels.cpp" />
     <ClCompile Include="game\src\main.cpp" />
+    <ClCompile Include="game\src\scenes\PlayerTest.cpp" />
     <ClCompile Include="game\src\scenes\TestScene.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />
   </ItemGroup>

@@ -1,4 +1,5 @@
 #include "scenes/TestScene.h"
+#include "scenes/PlayerTest.h"
 #include "core/SceneManager.h"
 #include <imgui.h>
 
@@ -33,7 +34,7 @@ void TestScene::Update(float deltaTime) {
     // 1. Input detection (Happens instantly when the user presses the button)
     if (IsKeyPressed(KEY_SPACE)) {
         // Example: Swap to a new instance of this same scene to test the fade transition
-        manager->ChangeScene(std::make_unique<TestScene>());
+        manager->ChangeScene(std::make_unique<PlayerTest>());
     }
 
     if (IsKeyPressed(KEY_H)) {
