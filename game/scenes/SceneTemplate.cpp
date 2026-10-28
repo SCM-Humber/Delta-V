@@ -57,8 +57,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         void FixedUpdate(float fixedDeltaTime) override {
             // Lambda, same as above, but this time using fixedDeltaTime. Lets us use dt(5.0f) instead of 5.0f * fixedDeltaTime.
             auto dt = [fixedDeltaTime](auto val) {
-                if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * deltaTime, val.y * deltaTime }; }
-                else { return val * deltaTime; }
+                if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
+                else { return val * fixedDeltaTime; }
             };
 
             //// PHYSICS AND COLLISIONS GO HERE. ////
@@ -66,10 +66,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // Continuous movement using fixed time step prevents clipping through walls
             // if the framerate suddenly drops to 10 FPS.
-            if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))    playerPos.y -= playerSpeed * fixedDeltaTime;
-            if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))  playerPos.y += playerSpeed * fixedDeltaTime;
-            if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  playerPos.x -= playerSpeed * fixedDeltaTime;
-            if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) playerPos.x += playerSpeed * fixedDeltaTime;
+            if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))    playerPos.y -= dt(playerSpeed);
+            if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))  playerPos.y += dt(playerSpeed);
+            if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  playerPos.x -= dt(playerSpeed);
+            if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) playerPos.x += dt(playerSpeed);
 
             // Basic bounds checking against our virtual resolution
             if (playerPos.x < 100) playerPos.x = 100;
