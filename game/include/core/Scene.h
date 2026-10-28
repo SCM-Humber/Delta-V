@@ -5,19 +5,19 @@ class SceneManager;
 
 class Scene {
 protected:
-    // Available to all derived scenes
-    SceneManager* manager = nullptr; 
+    // Holds a pointer to SceneManager so it can be called for scene transitions.
+    SceneManager* sceneManager = nullptr;
+
+    // This allows SceneManager to access Private and Protected members of scenes if needed.
+    friend class SceneManager;
 
 public:
     virtual ~Scene() = default;
-    
-    // Called by the SceneManager immediately after creation
-    void SetManager(SceneManager* mgr) { manager = mgr; }
 
     virtual void Init() = 0;
     virtual void Update(float deltaTime) = 0;
     virtual void FixedUpdate(float fixedDeltaTime) = 0;
-    virtual void Draw() = 0;
+    virtual void Render() = 0;
     virtual void DrawDebugUI() {} 
     virtual void Unload() = 0;
 };

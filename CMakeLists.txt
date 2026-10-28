@@ -29,7 +29,8 @@ set(SOURCES
     game/src/core/DisplayManager.cpp
     game/src/core/SceneManager.cpp
     vendor/rlImGui/rlImGui.cpp
-    game/src/scenes/TestScene.cpp
+    # List scenes here
+    game/scenes/SceneTemplate.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})

@@ -116,6 +116,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)game\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -131,6 +132,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(ProjectDir)game\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -143,10 +145,10 @@
     <ClInclude Include="game\include\core\Scene.h" />
     <ClInclude Include="game\include\core\SceneManager.h" />
     <ClInclude Include="game\include\core\Version.h" />
-    <ClInclude Include="game\include\scenes\TestScene.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="game\scenes\SceneTemplate.cpp" />
     <ClCompile Include="game\src\core\DisplayManager.cpp" />
     <ClCompile Include="game\src\core\Engine.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -154,7 +156,6 @@
     </ClCompile>
     <ClCompile Include="game\src\core\SceneManager.cpp" />
     <ClCompile Include="game\src\main.cpp" />
-    <ClCompile Include="game\src\scenes\TestScene.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -2,7 +2,6 @@
 #include "core/Version.h"
 #include "rlImgui/rlImGui.h"
 #include <imgui.h>
-#include "scenes/TestScene.h"
 
 bool Engine::Initialize() {
     // Create the game viewport, set its internal resolution, and the window title.
@@ -16,7 +15,7 @@ bool Engine::Initialize() {
     rlImGuiSetup(true);
 
     // Set the default scene the game starts on (currently TestScene)
-    scenes.ChangeScene(std::make_unique<TestScene>());
+    scenes.ChangeScene("SceneTemplate");
     return true;
 }
 
@@ -39,33 +38,43 @@ void Engine::Run() {
         // Add the current frametime to the accumulator
         accumulator += frameTime;
 
-        // 1. Physics & Logic Updates
+        // As long as the accumulator is greater than the fixed time step...
         while (accumulator >= FIXED_TIME_STEP) {
+            // ... run the fixed update loop, passing in the fixed time step as deltaTime ...
             scenes.FixedUpdate(FIXED_TIME_STEP);
+            // ... and then subtract the fixed time step from the accumulator.
             accumulator -= FIXED_TIME_STEP;
         }
+        // Run the regular update loop every frame, passing in frameTime as deltaTime.
         scenes.Update(frameTime);
 
-        // 2. Rendering
+        // Begin drawing to the screen.
         BeginDrawing();
+        // Clear the screen.
         ClearBackground(BLACK);
         
+        // begin drawing to the viewport.
         display.BeginRender();
-            scenes.Draw();
+            // Run the scene's render loop.
+            scenes.Render();
+        // Finish drawing to the viewport and scale it.
         display.EndRenderAndScale();
         
-        // 3. ImGui on top at native resolution
+        // Only draw the debug UI on debug builds of the game.
+        // Release builds ignore this block.
         #ifndef NDEBUG
             rlImGuiBegin();
                 scenes.DrawDebugUI();
             rlImGuiEnd();
         #endif
 
-            EndDrawing();
+        // Stop drawing to the sceen.
+        EndDrawing();
     }
 }
 
 void Engine::Shutdown() {
+    // Cleanup before shutdown.
     scenes.Unload();
     rlImGuiShutdown();
     display.Shutdown();

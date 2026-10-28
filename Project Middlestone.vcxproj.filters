@@ -16,9 +16,6 @@
     <Filter Include="Resource Files\Scenes">
       <UniqueIdentifier>{fc3b3f9e-47e8-4ed6-876e-844159044e6e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files\Scenes\headers">
-      <UniqueIdentifier>{2540e66e-7b1d-45cd-b6ea-0dd3c00aacbb}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="game\include\core\DisplayManager.h">
@@ -32,9 +29,6 @@
     </ClInclude>
     <ClInclude Include="game\include\core\SceneManager.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="game\include\scenes\TestScene.h">
-      <Filter>Resource Files\Scenes\headers</Filter>
     </ClInclude>
     <ClInclude Include="vendor\rlImGui\rlImGui.h">
       <Filter>Header Files</Filter>
@@ -56,11 +50,11 @@
     <ClCompile Include="game\src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\scenes\TestScene.cpp">
-      <Filter>Resource Files\Scenes</Filter>
-    </ClCompile>
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneTemplate.cpp">
+      <Filter>Resource Files\Scenes</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

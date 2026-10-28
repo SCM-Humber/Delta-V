@@ -2,32 +2,40 @@
 #include <algorithm>
 
 void DisplayManager::Initialize(int width, int height, const char* title) {
+    // Store viewport width and height.
     viewportWidth = width;
     viewportHeight = height;
     
+    // Set window flags, starting and minimum window sizes, and window title
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
-    InitWindow(1920, 1080, title); // Starting window size
+    InitWindow(1920, 1080, title);
     SetWindowMinSize(640, 360);
 
-    
-    
+    // Create a texture with the viewport dimensions to draw the viewport to.
     viewport = LoadRenderTexture(viewportWidth, viewportHeight);
+    // Set viewport filtering to bilinear.
     SetTextureFilter(viewport.texture, TEXTURE_FILTER_BILINEAR);
 }
 
 void DisplayManager::Shutdown() {
+    // Cleanup before shutdown
     UnloadRenderTexture(viewport);
     CloseWindow();
 }
 
 void DisplayManager::BeginRender() {
+    // Set viewport as the render target
     BeginTextureMode(viewport);
+    // Clear the viewport background
     ClearBackground(BLACK);
 }
 
 void DisplayManager::EndRenderAndScale() {
+    // Unset the viewport as the render target.
     EndTextureMode();
     
+    // Scale a rectangle proportionally to the window to create target dimenions to draw the viewport to.
+    // This maintains the viewport's aspect ratio at 16:9 so it doesn't stretch.
     float scale = std::min((float)GetScreenWidth() / viewportWidth, (float)GetScreenHeight() / viewportHeight);
     Rectangle source = { 0.0f, 0.0f, (float)viewportWidth, (float)-viewportHeight };
     Rectangle dest = {
@@ -37,5 +45,21 @@ void DisplayManager::EndRenderAndScale() {
         viewportHeight * scale
     };
     
+    // Draw the viewport using the target dimensions defined above.
     DrawTexturePro(viewport.texture, source, dest, {0, 0}, 0.0f, WHITE);
+
+    // NOTE: Unfortunately there's a visual bug caused by how Raylib handles window resizing where the
+    // viewport stretches to fit the window until you stop resizing it, at which point it resizes properly.
+    // There's a way to fix this, but it involves interacting with GLFW directly, which I'm not doing.
+}
+
+void DisplayManager::ToggleFullscreen() {
+    // Toggle borderless windowed mode.
+    // if I add dynamic internal resolution scaling later, I'll update this to support exclusive fullscreen too.
+    ToggleBorderlessWindowed();
+}
+
+bool DisplayManager::IsFullscreen() {
+    // Return true if borderless windowed mode is active.
+    return IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
 }

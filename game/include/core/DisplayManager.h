@@ -7,6 +7,9 @@ public:
     void Shutdown();
     void BeginRender();
     void EndRenderAndScale();
+
+    static void ToggleFullscreen();
+    static bool IsFullscreen();
     
     RenderTexture2D GetTarget() const { return viewport; }
     
