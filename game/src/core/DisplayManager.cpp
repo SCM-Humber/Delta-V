@@ -18,7 +18,7 @@ void DisplayManager::Initialize(int width, int height, const char* title) {
 }
 
 void DisplayManager::Shutdown() {
-    // Cleanup before shutdown
+    // Clean your damn room.
     UnloadRenderTexture(viewport);
     CloseWindow();
 }
@@ -37,7 +37,9 @@ void DisplayManager::EndRenderAndScale() {
     // Scale a rectangle proportionally to the window to create target dimenions to draw the viewport to.
     // This maintains the viewport's aspect ratio at 16:9 so it doesn't stretch.
     float scale = std::min((float)GetScreenWidth() / viewportWidth, (float)GetScreenHeight() / viewportHeight);
+    // Create a target rectangle for the viewport.
     Rectangle source = { 0.0f, 0.0f, (float)viewportWidth, (float)-viewportHeight };
+    // Scale the rectangle to the window.
     Rectangle dest = {
         (GetScreenWidth() - (viewportWidth * scale)) * 0.5f,
         (GetScreenHeight() - (viewportHeight * scale)) * 0.5f,

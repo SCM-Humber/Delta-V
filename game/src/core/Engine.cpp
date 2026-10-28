@@ -38,22 +38,22 @@ void Engine::Run() {
         // Add the current frametime to the accumulator
         accumulator += frameTime;
 
-        // As long as the accumulator is greater than the fixed time step...
+        // Once the accumulator becomes greater than the fixed tickrate...
         while (accumulator >= FIXED_TIME_STEP) {
-            // ... run the fixed update loop, passing in the fixed time step as deltaTime ...
+            // ... run the current scene's FixedUpdate and pass it FIXED_TIME_STEP ...
             scenes.FixedUpdate(FIXED_TIME_STEP);
-            // ... and then subtract the fixed time step from the accumulator.
+            // ... and then subtract FIXED_TIME_STEP from the accumulator.
             accumulator -= FIXED_TIME_STEP;
-        }
-        // Run the regular update loop every frame, passing in frameTime as deltaTime.
+        } // Loop until the accumulator is no longer greater than the fixed tickrate.
+
+        // Run the current scene's normal on-frame update function.
         scenes.Update(frameTime);
 
-        // Begin drawing to the screen.
+        // Begin rendering with Raylib and clear the screen.
         BeginDrawing();
-        // Clear the screen.
         ClearBackground(BLACK);
         
-        // begin drawing to the viewport.
+        // Begin drawing to the viewport.
         display.BeginRender();
             // Run the scene's render loop.
             scenes.Render();
@@ -63,18 +63,20 @@ void Engine::Run() {
         // Only draw the debug UI on debug builds of the game.
         // Release builds ignore this block.
         #ifndef NDEBUG
+            // Initialize ImGui
             rlImGuiBegin();
+                // Render the current scene's debug UI.
                 scenes.DrawDebugUI();
             rlImGuiEnd();
         #endif
 
-        // Stop drawing to the sceen.
+        // End Raylib rendering
         EndDrawing();
     }
 }
 
 void Engine::Shutdown() {
-    // Cleanup before shutdown.
+    // Clean everything up so the game doesn't memory leak and explode.
     scenes.Unload();
     rlImGuiShutdown();
     display.Shutdown();
