@@ -8,11 +8,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
-        Vector2 playerPos = { 0.0, 0.0 };
-        float playerSpeed = 600.0f;
-        Color playerColor = RED;
-
-        bool showInstructions = false;
 
     public:
         ThisScene() = default;
@@ -21,10 +16,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
 
-            playerPos = { 3840.0f / 2.0f, 2160.0f / 2.0f };
-            playerSpeed = 800.0f; // Pixels per second
-            playerColor = RED;
-            showInstructions = true;
         }
 
         void Update(float deltaTime) override {
@@ -44,14 +35,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
-            if (IsKeyPressed(KEY_SPACE)) {
-                // Example: Swap to a new instance of this same scene to test the fade transition
-                sceneManager->ChangeScene("TestScene");
-            }
-
-            if (IsKeyPressed(KEY_H)) {
-                showInstructions = !showInstructions;
-            }
+            // NOTE: If you want to change scenes, do that here using the following code:
+            // sceneManager->ChangeScene("SceneName");
         }
 
         void FixedUpdate(float fixedDeltaTime) override {
@@ -64,36 +49,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
-            // Continuous movement using fixed time step prevents clipping through walls
-            // if the framerate suddenly drops to 10 FPS.
-            if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))    playerPos.y -= dt(playerSpeed);
-            if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))  playerPos.y += dt(playerSpeed);
-            if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  playerPos.x -= dt(playerSpeed);
-            if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) playerPos.x += dt(playerSpeed);
 
-            // Basic bounds checking against our virtual resolution
-            if (playerPos.x < 100) playerPos.x = 100;
-            if (playerPos.x > 3840 - 100) playerPos.x = 3840 - 100;
-            if (playerPos.y < 100) playerPos.y = 100;
-            if (playerPos.y > 2160 - 100) playerPos.y = 2160 - 100;
         }
 
         void Render() override {
             //// GRAPHICS/RENDERING CODE GOES HERE. ////
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
-            // Draw the background
-            DrawRectangleV({ 0, 0 }, { 3840, 2160 }, DARKGRAY);
-
-            // Draw the player
-            DrawRectangleV({ playerPos.x - 100, playerPos.y - 100 }, { 200, 200 }, playerColor);
-
-            if (showInstructions) {
-                // These coordinates are relative to the virtual space
-                DrawText("Use WASD to move", 100, 100, 80, LIGHTGRAY);
-                DrawText("Press SPACE to test scene transition", 100, 200, 80, LIGHTGRAY);
-                DrawText("Press H to hide these instructions", 100, 300, 80, LIGHTGRAY);
-            }
         }
 
         void DrawDebugUI() override {
@@ -101,30 +63,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// THIS CAN BE GRAPHICS DRAWN TO THE SCREEN NORMALLY, OR IMGUI PANELS. ////
             //// NOTE THAT ANYTHING IN HERE WILL NOT APPEAR IN RELEASE BUILDS OF THE GAME. ////
 
-            // Create a debug panel specific to this scene
-            ImGui::Begin("Test Scene Debug");
-
-            // Display some read-only data
-            ImGui::Text("Player X: %.1f", playerPos.x);
-            ImGui::Text("Player Y: %.1f", playerPos.y);
-
-            ImGui::Separator();
-
-            // Create interactive sliders that directly modify scene variables
-            ImGui::SliderFloat("Speed", &playerSpeed, 100.0f, 1600.0f);
-
-            // ImGui colors are 0.0f to 1.0f floats, Raylib uses 0 to 255 bytes.
-            // We convert them to allow ImGui's color picker to alter the Raylib Color.
-            float col[3] = { playerColor.r / 255.0f, playerColor.g / 255.0f, playerColor.b / 255.0f };
-            if (ImGui::ColorEdit3("Player Color", col)) {
-                playerColor.r = (unsigned char)(col[0] * 255.0f);
-                playerColor.g = (unsigned char)(col[1] * 255.0f);
-                playerColor.b = (unsigned char)(col[2] * 255.0f);
-            }
-
-            ImGui::Checkbox("Show Instructions", &showInstructions);
-
-            ImGui::End();
         }
 
         void Unload() override {

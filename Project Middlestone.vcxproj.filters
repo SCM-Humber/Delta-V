@@ -36,6 +36,12 @@
     <ClInclude Include="game\include\core\Version.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\entities\PlayerShip.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\level\Level.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -55,6 +61,18 @@
     </ClCompile>
     <ClCompile Include="game\scenes\SceneTemplate.cpp">
       <Filter>Resource Files\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\ScenePlayerTest.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneEngineTest.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\entities\PlayerShip.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\level\Level.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
