@@ -4,7 +4,8 @@
   "builtin-baseline": "0c8f465c549616e897a34b9393054931fda6339c",
   "dependencies": [
     "raylib",
-    "imgui"
+    "imgui",
+    "box2d"
   ],
   "overrides": [
     {

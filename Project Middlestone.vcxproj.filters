@@ -39,6 +39,9 @@
     <ClInclude Include="vendor\rlImGui\rlImGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="BaseEnemy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -58,6 +61,9 @@
     </ClCompile>
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\scenes\TestSceneMarcos.cpp">
+      <Filter>Resource Files\Scenes</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
