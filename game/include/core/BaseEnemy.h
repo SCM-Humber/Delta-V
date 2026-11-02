@@ -16,20 +16,7 @@ struct BaseEnemy {
 	Vector2 pos;
 	Color color;
 
-	bool operator==(const BaseEnemy& other) const {
-		return name == other.name &&
-			health == other.health &&
-			damage == other.damage &&
-			pointDrop == other.pointDrop &&
-			accel == other.accel &&
-			turnSpeed == other.turnSpeed &&
-			bounceStrength == other.bounceStrength &&
-			vel.x == other.vel.x && vel.y == other.vel.y &&
-			moveDir.x == other.moveDir.x && moveDir.y == other.moveDir.y &&
-			pos.x == other.pos.x && pos.y == other.pos.y &&
-			color.r == other.color.r && color.g == other.color.g && color.b == other.color.b &&
-			color.a == other.color.a;
-	}
+	bool operator==(const BaseEnemy& other) const 
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {
