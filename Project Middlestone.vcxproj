@@ -138,7 +138,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Scene.h" />

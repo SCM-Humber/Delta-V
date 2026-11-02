@@ -6,7 +6,7 @@
       "damage": 1,
       "pointDrop": 20,
       "accel": 0.0,
-      "turn speed": 0.0,
+      "turnSpeed": 0.0,
       "bounceStrength": 1.0,
       "vel": {
         "x": 0.0,
