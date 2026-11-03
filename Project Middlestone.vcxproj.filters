@@ -74,5 +74,8 @@
     <ClCompile Include="game\src\level\Level.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="game\src\scenes\TestSceneMarcos.cpp">
+      <Filter>Resource Files\Scenes</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

@@ -1,0 +1,70 @@
+{
+  "Enemies": [
+    {
+      "name": "Large Asteroid",
+      "health": 3,
+      "damage": 1,
+      "pointDrop": 20,
+      "accel": 0.0,
+      "turnSpeed": 0.0,
+      "bounceStrength": 1.0,
+      "vel": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "moveDir": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "pos": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "color": "WHITE"
+    },
+    {
+      "name": "Medium Asteroid",
+      "health": 2,
+      "damage": 1,
+      "pointDrop": 50,
+      "accel": 0.0,
+      "turn speed": 0.0,
+      "bounceStrength": 1.0,
+      "vel": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "moveDir": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "pos": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "color": "WHITE"
+    },
+    {
+      "name": "Small Asteroid",
+      "health": 1,
+      "damage": 1,
+      "pointDrop": 100,
+      "accel": 0.0,
+      "turn speed": 0.0,
+      "bounceStrength": 1.0,
+      "vel": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "moveDir": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "pos": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "color": "WHITE"
+    }
+  ]
+}
