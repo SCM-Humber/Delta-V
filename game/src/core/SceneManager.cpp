@@ -134,7 +134,7 @@ void SceneManager::Render() {
 void SceneManager::DrawDebugUI() {
     // Setup the Scene Manager Debug UI
     ImGuiIO& io = ImGui::GetIO();
-    io.FontGlobalScale = 2.0f;
+    io.FontGlobalScale = 1.0f;
 
     const ImGuiViewport* vp = ImGui::GetMainViewport();
 

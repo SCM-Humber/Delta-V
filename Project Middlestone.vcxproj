@@ -140,6 +140,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="game\include\core\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Scene.h" />
@@ -163,6 +164,9 @@
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="game\src\entities\Enemies.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
