@@ -16,7 +16,7 @@ struct BaseEnemy {
 	Vector2 pos;
 	Color color;
 
-	bool operator==(const BaseEnemy& other) const 
+	bool operator==(const BaseEnemy&) const = default;
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {
