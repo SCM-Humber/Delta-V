@@ -140,6 +140,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="game\include\core\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Scene.h" />
@@ -159,10 +160,15 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="game\src\core\SceneManager.cpp" />
+    <ClCompile Include="game\src\Entities\BaseEnemy.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
+    <ClCompile Include="game\src\scenes\TestSceneMarcos.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="game\src\Entities\Enemies.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
