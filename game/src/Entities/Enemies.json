@@ -6,8 +6,12 @@
       "damage": 1,
       "pointDrop": 20,
       "accel": 0.0,
+      "drag":  0.0,
       "turnSpeed": 0.0,
+      "maxSpeed":  500.0,
       "bounceStrength": 1.0,
+      "radius": 300.0,
+      "angle":  0.0,
       "vel": {
         "x": 0.0,
         "y": 0.0
@@ -20,7 +24,12 @@
         "x": 0.0,
         "y": 0.0
       },
-      "color": "WHITE"
+      "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 255
+      }
     },
     {
       "name": "Medium Asteroid",
@@ -28,8 +37,12 @@
       "damage": 1,
       "pointDrop": 50,
       "accel": 0.0,
-      "turn speed": 0.0,
+      "drag": 0.0,
+      "turnSpeed": 0.0,
+      "maxSpeed": 500.0,
       "bounceStrength": 1.0,
+      "radius": 200.0,
+      "angle": 0.0,
       "vel": {
         "x": 0.0,
         "y": 0.0
@@ -42,7 +55,12 @@
         "x": 0.0,
         "y": 0.0
       },
-      "color": "WHITE"
+      "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 255
+      }
     },
     {
       "name": "Small Asteroid",
@@ -50,8 +68,12 @@
       "damage": 1,
       "pointDrop": 100,
       "accel": 0.0,
-      "turn speed": 0.0,
+      "drag": 0.0,
+      "turnSpeed": 0.0,
+      "maxSpeed": 500.0,
       "bounceStrength": 1.0,
+      "radius": 100.0,
+      "angle": 0.0,
       "vel": {
         "x": 0.0,
         "y": 0.0
@@ -64,7 +86,12 @@
         "x": 0.0,
         "y": 0.0
       },
-      "color": "WHITE"
+      "color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 255
+      }
     }
   ]
 }
