@@ -1,5 +1,6 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
+#include "core/BaseEnemy.h"
 
 void Level::Clear() {
     walls.clear();
@@ -21,6 +22,13 @@ void Level::Collide(PlayerShip& ship) const {
     ship.BounceBounds(bounds);
     for (const Rectangle& wall : walls) {
         ship.BounceOff(wall);
+    }
+}
+
+void Level::AsteroidCollide(BaseEnemy& a) const {
+    a.BounceBounds(bounds);
+    for (const Rectangle& wall : walls) {
+        a.BounceOff(wall);
     }
 }
 
