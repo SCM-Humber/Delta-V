@@ -13,7 +13,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     class ThisScene : public Scene {
     private:
         PlayerShip ship;
-        BaseEnemy asteroid;
+        std::vector<BaseEnemy> asteroids;
         Level level;
         bool showInstructions = true;
 
@@ -47,8 +47,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 // Check if the "Enemies" array exists and has at least one element
                 if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
                     // Load just the first item (e.g., Large Asteroid) into our single object
-                    asteroid = j["Enemies"][2].get<BaseEnemy>();
-                    std::cout << "Successfully loaded: " << asteroid.name << "\n";
+                    asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
+                    std::cout << "Successfully loaded: " << asteroids.size() << "enemies\n";
                 }
                 file.close();
             }
@@ -57,8 +57,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             }
 
             // Give them some initial positions so they aren't all at {0, 0}
-
-            asteroid.pos = { 1000.0f, 1000.0f };
+            asteroids[0].pos = { 1000.0f, 1000.0f };
+            asteroids[1].pos = { 1000.0f, 500.0f };
+            asteroids[2].pos = { 1000.0f, 1400.0f };
         }
 
         void Update(float deltaTime) override {
@@ -98,8 +99,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             ship.FixedUpdate(fixedDeltaTime);
             level.Collide(ship);
-            asteroid.FixedUpdate(fixedDeltaTime);
-            level.AsteroidCollide(asteroid);
+            for (auto& asteroid : asteroids) {
+                asteroid.FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(asteroid); 
+            }
+
         }
 
         void Render() override {
@@ -110,7 +114,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             ship.Draw();
 
-            asteroid.Draw();
+            for (auto& asteroid : asteroids) {
+                asteroid.Draw();
+            }
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
