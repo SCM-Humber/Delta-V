@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -143,6 +143,7 @@
     <ClInclude Include="game\include\core\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
+    <ClInclude Include="game\include\core\Menu.h" />
     <ClInclude Include="game\include\core\Scene.h" />
     <ClInclude Include="game\include\core\SceneManager.h" />
     <ClInclude Include="game\include\core\Version.h" />
@@ -159,6 +160,7 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="game\src\core\Menu.cpp" />
     <ClCompile Include="game\src\core\SceneManager.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
