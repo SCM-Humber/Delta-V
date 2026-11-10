@@ -33,6 +33,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.AddWall(2400, 1600, 400, 300);
             level.AddWall(1040, 1760, 400, 300);
 
+            // Moving Wall
+            level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
+
             // Where the player starts
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
@@ -73,6 +76,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
+            level.FixedUpdate(fixedDeltaTime);
             ship.FixedUpdate(fixedDeltaTime);
             level.Collide(ship);
         }
@@ -84,13 +88,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.Draw();
 
             ship.Draw();
-
-            DrawRectangle(1620, 880, 400, 300, DARKGRAY);
-            DrawRectangle(430, 620, 400, 300, DARKGRAY);
-            DrawRectangle(940, 1200, 400, 300, DARKGRAY);
-            DrawRectangle(2560, 130, 400, 300, DARKGRAY);
-            DrawRectangle(2400, 1600, 400, 300, DARKGRAY);
-            DrawRectangle(1040, 1760, 400, 300, DARKGRAY);
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
