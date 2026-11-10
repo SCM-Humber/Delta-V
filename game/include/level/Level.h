@@ -18,6 +18,8 @@ public:
     void Collide(PlayerShip& ship) const;
     void Draw() const;
 
+    bool ObstructsShot(Vector2 center, float radius) const; //Projectile collision 
+
     Vector2   GetSpawn()  const { return spawn; }
     Rectangle GetBounds() const { return bounds; }
 

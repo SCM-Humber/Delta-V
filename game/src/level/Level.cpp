@@ -24,6 +24,13 @@ void Level::Collide(PlayerShip& ship) const {
     }
 }
 
+bool Level::ObstructsShot(Vector2 c, float r) const { //Projectile collision using raylib function
+    if (!CheckCollisionPointRec(c, bounds)) return true;   // left the arena
+    for (const Rectangle& w : walls)
+        if (CheckCollisionCircleRec(c, r, w)) return true;
+    return false;
+}
+
 void Level::Draw() const {
     DrawRectangleLinesEx(bounds, 4.0f, DARKBLUE);
     for (const Rectangle& wall : walls) {
