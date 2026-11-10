@@ -2,27 +2,29 @@
 #include <cmath>
 
 
+void BaseEnemy::MoveDirInit() {
+    if (isInit) return;
+
+    float randomAngle = static_cast<float>(GetRandomValue(0, 628)) / 100.0f;
+
+    // Choose an initial speed (e.g., half of maxSpeed)
+    float startSpeed = maxSpeed;
+
+    // Setting initial velocity 
+    vel.x = cosf(randomAngle) * startSpeed;
+    vel.y = sinf(randomAngle) * startSpeed;
+
+    isInit = true;
+}
+
 void BaseEnemy::HandleEnemyMovement(float dt) {
-
-    moveDir.x = GetRandomValue(backward, forward);
-    moveDir.y = GetRandomValue(down, up);
-
-    vel.x *= moveDir.x;
-    vel.y *= moveDir.y;
-
-  /*  vel.x += 1000 * dt;
-    vel.y += accel * dt;*/
+    vel.x += accel * dt;
+    vel.y += accel * dt;
 }
 
 void BaseEnemy::FixedUpdate(float dt) {
 
-    //HandleEnemyMovement(dt);
-
-    moveDir.x = GetRandomValue(backward, forward);
-    moveDir.y = GetRandomValue(down, up);
-
-    vel.x *= moveDir.x;
-    vel.y *= moveDir.y;
+    HandleEnemyMovement(dt);
 
     float damp = expf(-drag * dt);
     vel.x *= damp;

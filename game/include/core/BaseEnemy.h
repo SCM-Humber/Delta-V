@@ -26,6 +26,8 @@ struct BaseEnemy {
 
 	bool operator==(const BaseEnemy&) const { };
 
+	void MoveDirInit();
+
 	void FixedUpdate(float dt);
 
 	void Draw() const;
@@ -35,8 +37,7 @@ struct BaseEnemy {
 
 private:
 	void HandleEnemyMovement(float dt);
-	int forward, up = 1;
-	int backward, down = -1;
+	bool isInit = false;
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {
