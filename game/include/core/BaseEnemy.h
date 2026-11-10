@@ -35,6 +35,8 @@ struct BaseEnemy {
 
 private:
 	void HandleEnemyMovement(float dt);
+	int forward, up = 1;
+	int backward, down = -1;
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {

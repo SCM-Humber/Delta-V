@@ -48,7 +48,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
                     // Load just the first item (e.g., Large Asteroid) into our single object
                     asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
-                    std::cout << "Successfully loaded: " << asteroids.size() << "enemies\n";
+                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
                 }
                 file.close();
             }
@@ -56,7 +56,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 std::cerr << "Could not open enemies.json\n";
             }
 
-            // Give them some initial positions so they aren't all at {0, 0}
+            //Initial test positions
             asteroids[0].pos = { 1000.0f, 1000.0f };
             asteroids[1].pos = { 1000.0f, 500.0f };
             asteroids[2].pos = { 1000.0f, 1400.0f };

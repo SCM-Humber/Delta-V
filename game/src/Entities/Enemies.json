@@ -5,16 +5,16 @@
       "health": 3,
       "damage": 1,
       "pointDrop": 20,
-      "accel": 0.0,
+      "accel": 1.0,
       "drag":  0.0,
       "turnSpeed": 0.0,
       "maxSpeed":  500.0,
       "bounceStrength": 1.0,
-      "radius": 150.0,
+      "radius": 100.0,
       "angle":  0.0,
       "vel": {
-        "x": 0.0,
-        "y": 0.0
+        "x": 100.0,
+        "y": 100.0
       },
       "moveDir": {
         "x": 0.0,
@@ -36,16 +36,16 @@
       "health": 2,
       "damage": 1,
       "pointDrop": 50,
-      "accel": 0.0,
+      "accel": 1.0,
       "drag": 0.0,
       "turnSpeed": 0.0,
       "maxSpeed": 500.0,
       "bounceStrength": 1.0,
-      "radius": 100.0,
+      "radius": 75.0,
       "angle": 0.0,
       "vel": {
-        "x": 0.0,
-        "y": 0.0
+        "x": 150.0,
+        "y": 150.0
       },
       "moveDir": {
         "x": 0.0,
@@ -67,7 +67,7 @@
       "health": 1,
       "damage": 1,
       "pointDrop": 100,
-      "accel": 0.0,
+      "accel": 1.0,
       "drag": 0.0,
       "turnSpeed": 0.0,
       "maxSpeed": 500.0,
@@ -75,8 +75,8 @@
       "radius": 50.0,
       "angle": 0.0,
       "vel": {
-        "x": 0.0,
-        "y": 0.0
+        "x": 200.0,
+        "y": 200.0
       },
       "moveDir": {
         "x": 0.0,

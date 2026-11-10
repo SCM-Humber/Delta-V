@@ -3,13 +3,26 @@
 
 
 void BaseEnemy::HandleEnemyMovement(float dt) {
-    vel.x += accel * dt;
-    vel.y += accel * dt;
+
+    moveDir.x = GetRandomValue(backward, forward);
+    moveDir.y = GetRandomValue(down, up);
+
+    vel.x *= moveDir.x;
+    vel.y *= moveDir.y;
+
+  /*  vel.x += 1000 * dt;
+    vel.y += accel * dt;*/
 }
 
 void BaseEnemy::FixedUpdate(float dt) {
 
-    HandleEnemyMovement(dt);
+    //HandleEnemyMovement(dt);
+
+    moveDir.x = GetRandomValue(backward, forward);
+    moveDir.y = GetRandomValue(down, up);
+
+    vel.x *= moveDir.x;
+    vel.y *= moveDir.y;
 
     float damp = expf(-drag * dt);
     vel.x *= damp;
@@ -42,16 +55,19 @@ void BaseEnemy::BounceBounds(Rectangle bounds) {
     if (pos.y > bottom) { pos.y = bottom; vel.y = -fabsf(vel.y) * bounceStrength; }
 }
 
-void BaseEnemy::BounceOff(Rectangle wall) {
+void BaseEnemy::BounceOff(Rectangle r) {
     // Closest point on the rectangle to the sprite's center
-    float closeX = fmaxf(wall.x, fminf(pos.x, wall.x + wall.width));
-    float closeY = fmaxf(wall.y, fminf(pos.y, wall.y + wall.height));
+    float closeX = fmaxf(r.x, fminf(pos.x, r.x + r.width));
+    float closeY = fmaxf(r.y, fminf(pos.y, r.y + r.height));
 
     float deltaX = pos.x - closeX;
     float deltaY = pos.y - closeY;
     float distSq = deltaX * deltaX + deltaY * deltaY;
 
     if (distSq >= radius * radius) return;   // not touching
+
+    TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
+        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);
 
     Vector2 normal;   // direction pointing away from the wall
     float push;       // how far to move the enemy out
@@ -64,10 +80,10 @@ void BaseEnemy::BounceOff(Rectangle wall) {
     }
     else {
         // Enemy center ended up inside the wall: exit through the nearest side
-        float toLeft = pos.x - wall.x;
-        float toRight = wall.x + wall.width - pos.x;
-        float toTop = pos.y - wall.y;
-        float toBottom = wall.y + wall.height - pos.y;
+        float toLeft = pos.x - r.x;
+        float toRight = r.x + r.width - pos.x;
+        float toTop = pos.y - r.y;
+        float toBottom = r.y + r.height - pos.y;
         float m = fminf(fminf(toLeft, toRight), fminf(toTop, toBottom)); //Find the shortest of the 4 distances
 
         if (m == toLeft)       normal = { -1.0f, 0.0f };
