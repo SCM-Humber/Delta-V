@@ -25,7 +25,7 @@ public:
 
 
 private:
-	float thrustAccel = 600.0f;
+	float thrustAccel = 900.0f; //was 600.0f
 	float turnSpeed = 4.0f;  //radians/sec  
 	float drag = 0.15f;
 	float bounceStrength = 0.80f; // 1 = perfect bounce
