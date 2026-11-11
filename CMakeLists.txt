@@ -29,9 +29,15 @@ set(SOURCES
     game/src/core/Engine.cpp
     game/src/core/DisplayManager.cpp
     game/src/core/SceneManager.cpp
+    game/src/core/Menu.cpp
+    game/src/entities/PlayerShip.cpp
+    game/src/level/Level.cpp
     vendor/rlImGui/rlImGui.cpp
     # List scenes here
     game/scenes/SceneTemplate.cpp
+    game/scenes/ScenePlayerTest.cpp
+    game/scenes/SceneEngineTest.cpp
+    game/scenes/SceneMainMenu.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
