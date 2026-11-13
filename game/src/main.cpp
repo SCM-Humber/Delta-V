@@ -1,6 +1,17 @@
 #include "core/Engine.h"
 
 int main() {
+    // Change the current working directory to the executable directory.
+    // This fixes asset location mismatches when building across platforms/build systems.
+    ChangeDirectory(GetApplicationDirectory());
+
+    // If running inside a macOS .app bundle, shift from Contents/MacOS to Contents/Resources
+    #if defined(__APPLE__)
+        if (DirectoryExists("../Resources/game/assets")) {
+            ChangeDirectory("../Resources");
+        }
+    #endif
+
     // Construct the engine.
     Engine engine;
 

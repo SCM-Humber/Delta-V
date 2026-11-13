@@ -42,6 +42,12 @@
     <ClInclude Include="game\include\level\Level.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\core\BaseEnemy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\core\Menu.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -74,8 +80,19 @@
     <ClCompile Include="game\src\level\Level.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\scenes\TestSceneMarcos.cpp">
-      <Filter>Resource Files\Scenes</Filter>
+    <ClCompile Include="game\src\core\Menu.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="game\scenes\SceneMainMenu.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="game\src\entities\Enemies.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="game\assets\logo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

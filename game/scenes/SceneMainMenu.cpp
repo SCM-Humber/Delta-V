@@ -10,8 +10,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     class ThisScene : public Scene {
     private:
         Menu mainMenu = Menu(1920,1280,450,80);
-        Image logoSrc;
-        Texture2D logo;
+        Image logoSrc = {};
+        Texture2D logo = {};
 
     public:
         ThisScene() = default;
@@ -40,7 +40,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 }
             });
 
-            logoSrc = LoadImage("assets/logo.png");
+            logoSrc = LoadImage("game/assets/logo.png");
             logo = LoadTextureFromImage(logoSrc);
             UnloadImage(logoSrc);
         }
