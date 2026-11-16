@@ -158,6 +158,7 @@
     <ClInclude Include="game\include\core\Menu.h" />
     <ClInclude Include="game\include\core\Scene.h" />
     <ClInclude Include="game\include\core\SceneManager.h" />
+    <ClInclude Include="game\include\core\Timer.h" />
     <ClInclude Include="game\include\core\Version.h" />
     <ClInclude Include="game\include\entities\PlayerShip.h" />
     <ClInclude Include="game\include\level\Level.h" />
@@ -175,6 +176,7 @@
     </ClCompile>
     <ClCompile Include="game\src\core\Menu.cpp" />
     <ClCompile Include="game\src\core\SceneManager.cpp" />
+    <ClCompile Include="game\src\core\Timer.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
