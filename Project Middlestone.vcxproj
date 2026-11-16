@@ -152,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\scenes\SceneEngineTest.cpp" />
+    <ClCompile Include="game\scenes\SceneLevel1.cpp" />
     <ClCompile Include="game\scenes\ScenePlayerTest.cpp" />
     <ClCompile Include="game\scenes\SceneTemplate.cpp" />
     <ClCompile Include="game\src\core\DisplayManager.cpp" />

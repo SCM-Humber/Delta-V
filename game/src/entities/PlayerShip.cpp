@@ -9,6 +9,10 @@ void PlayerShip::Init(Vector2 startPos) {
 }
 
 void PlayerShip::HandleInput(float dt) {
+
+    if (IsKeyDown(KEY_LEFT_SHIFT)) turnSpeed = 8.0f;
+    else turnSpeed = 4.0f;
+
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  angle -= turnSpeed * dt;
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) angle += turnSpeed * dt;
 
