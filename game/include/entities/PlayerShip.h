@@ -1,18 +1,21 @@
 #pragma once
 #include <raylib.h>
+#include "entities/Projectile.h"
+#include "entities/ProjectileManager.h"
 
 class PlayerShip {
 public:
 	void Init(Vector2 startPos);
 
-	//'Bounds' is the level boarder
-	void FixedUpdate(float deltaT);
+	void Update();
+
+	void FixedUpdate(float dt, ProjectileManager& proj);
 
 	void Draw() const;
 
-	Vector2 GetPos() const {return pos;}
-	Vector2 GetVel() const {return vel;}
-	float   GetRad() const {return radius;}
+	Vector2 GetPos() const { return pos; }
+	Vector2 GetVel() const { return vel; }
+	float   GetRad() const { return radius; }
 
 	//Bounce off the inside of level bounds
 	void BounceBounds(Rectangle bounds);
@@ -33,7 +36,14 @@ private:
 
 	Vector2 pos = { 0, 0 };
 	Vector2 vel = { 0, 0 };
-	float   angle = 0.0f;   // radians, 0 = facing up
-	float   radius = 30.0f;
-	bool    thrusting = false;
+
+	bool  fireQueued = false;
+	float fireCooldown = 0.0f;
+	float fireRate = 0.0f;        // seconds between shots
+	float bulletSpeed = 1000.0f;
+	static const int maxShots = 5;
+
+	float angle = 0.0f;   // radians, 0 = facing up
+	float radius = 30.0f;
+	bool thrusting = false;
 };

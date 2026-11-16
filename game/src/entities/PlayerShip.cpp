@@ -8,6 +8,10 @@ void PlayerShip::Init(Vector2 startPos) {
     thrusting = false;
 }
 
+void PlayerShip::Update() {
+    if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
+}
+
 void PlayerShip::HandleInput(float dt) {
 
     if (IsKeyDown(KEY_LEFT_SHIFT)) turnSpeed = 8.0f;
@@ -84,8 +88,19 @@ void PlayerShip::BounceOff(Rectangle r) {
     }
 }
 
-void PlayerShip::FixedUpdate(float dt) {
+void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
     HandleInput(dt);
+
+    fireCooldown -= dt;
+    if (fireQueued) {
+        fireQueued = false;
+        if (fireCooldown <= 0.0f && proj.CountActive(Faction::Player) < maxShots) {
+            Vector2 facing = { sinf(angle), -cosf(angle) };
+            Vector2 tip = { pos.x + facing.x * radius, pos.y + facing.y * radius };
+            proj.Spawn(tip, facing, bulletSpeed, Faction::Player);
+            fireCooldown = fireRate;
+        }
+    }
 
     float damp = expf(-drag * dt);
     vel.x *= damp;
