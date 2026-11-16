@@ -40,7 +40,7 @@ set(SOURCES
     game/scenes/SceneMainMenu.cpp
 )
 
-add_executable(${PROJECT_NAME} MACOSX_BUNDLE {SOURCES})
+add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${SOURCES})
 
 if(APPLE)
     set(ASSET_DEST "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources/game/assets")
