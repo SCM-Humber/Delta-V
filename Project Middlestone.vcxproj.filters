@@ -42,7 +42,13 @@
     <ClInclude Include="game\include\level\Level.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="game\include\core\BaseEnemy.h">
+    <ClInclude Include="game\include\entities\BaseEnemy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\core\Menu.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\core\Timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="game\include\entities\Projectile.h">
@@ -83,11 +89,34 @@
     <ClCompile Include="game\src\level\Level.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\Entities\ProjectileManager.cpp">
+    <ClCompile Include="game\src\core\Menu.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneMainMenu.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\core\Timer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneLevel1.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\entities\BaseEnemy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\entities\ProjectileManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneMarcosTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="game\src\entities\Enemies.json" />
+    <None Include="game\json\Enemies.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="game\assets\logo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

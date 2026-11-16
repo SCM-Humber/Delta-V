@@ -29,12 +29,39 @@ set(SOURCES
     game/src/core/Engine.cpp
     game/src/core/DisplayManager.cpp
     game/src/core/SceneManager.cpp
+    game/src/core/Menu.cpp
+    game/src/entities/PlayerShip.cpp
+    game/src/level/Level.cpp
     vendor/rlImGui/rlImGui.cpp
     # List scenes here
     game/scenes/SceneTemplate.cpp
+    game/scenes/ScenePlayerTest.cpp
+    game/scenes/SceneEngineTest.cpp
+    game/scenes/SceneMainMenu.cpp
 )
 
-add_executable(${PROJECT_NAME} ${SOURCES})
+add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${SOURCES})
+
+if(APPLE)
+    set(ASSET_DEST "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources/game/assets")
+else()
+    set(ASSET_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>/game/assets")
+endif()
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${ASSET_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${ASSET_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/game/assets"
+        "${ASSET_DEST}"
+    COMMENT "Syncing game/assets to build output..."
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${JSON_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${JSON_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/game/json"
+        "${JSON_DEST}"
+    COMMENT "Syncing game/json to build output..."
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/game/include

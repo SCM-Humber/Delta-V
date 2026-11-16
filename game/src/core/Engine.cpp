@@ -15,7 +15,7 @@ bool Engine::Initialize() {
     rlImGuiSetup(true);
 
     // Set the default scene the game starts on (currently TestScene)
-    scenes.ChangeScene("SceneEngineTest");
+    scenes.ChangeScene("SceneMainMenu");
     return true;
 }
 
