@@ -3,6 +3,7 @@
 #include <vector>
 
 class PlayerShip;
+struct BaseEnemy;
 
 // A level = an outer border + any number of solid rectangular walls.
 // Build one with the functions below (see Levels.cpp for examples).
@@ -16,6 +17,7 @@ public:
 
     // Bounces the ship off the border and every wall
     void Collide(PlayerShip& ship) const;
+    void AsteroidCollide(BaseEnemy& a) const;
     void Draw() const;
 
     Vector2   GetSpawn()  const { return spawn; }
