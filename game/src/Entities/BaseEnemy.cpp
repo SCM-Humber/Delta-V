@@ -58,6 +58,7 @@ void BaseEnemy::BounceBounds(Rectangle bounds) {
 }
 
 void BaseEnemy::BounceOff(Rectangle r) {
+
     // Closest point on the rectangle to the sprite's center
     float closeX = fmaxf(r.x, fminf(pos.x, r.x + r.width));
     float closeY = fmaxf(r.y, fminf(pos.y, r.y + r.height));
@@ -94,6 +95,18 @@ void BaseEnemy::BounceOff(Rectangle r) {
         else                   normal = { 0.0f,  1.0f };
 
         push = m + radius;
+    }
+
+    // Move out of the wall
+    pos.x += normal.x * push;
+    pos.y += normal.y * push;
+
+    // Reflect velocity, only if moving into a wall
+    float vn = vel.x * normal.x + vel.y * normal.y; //Dot product
+    if (vn < 0.0f) {
+        float j = -(1.0f + bounceStrength) * vn;
+        vel.x += normal.x * j;
+        vel.y += normal.y * j;
     }
 }
 

@@ -57,6 +57,9 @@ void Level::AsteroidCollide(BaseEnemy& a) const {
     for (const Rectangle& wall : walls) {
         a.BounceOff(wall);
     }
+    for (const MovingWall& mw : movingWalls) {
+        a.BounceOff(mw.rect);
+    }
 }
 
 bool Level::ObstructsShot(Vector2 c, float r) const { //Projectile collision using raylib function
