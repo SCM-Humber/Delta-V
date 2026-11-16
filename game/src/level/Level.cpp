@@ -21,7 +21,7 @@ void Level::AddWall(float x, float y, float w, float h) {
 
 void Level::AddMovingWall(float x, float y, float w, float h, float toX, float toY, float speed) {
     MovingWall mw;
-    mw.rect = { x, y, w, h };
+    mw.rect = Rectangle{ x, y, w, h };
     mw.from = { x, y };
     mw.to = { toX, toY };
     mw.speed = speed;
@@ -47,12 +47,17 @@ void Level::Collide(PlayerShip& ship) const {
     for (const Rectangle& wall : walls) {
         ship.BounceOff(wall);
     }
+    for (const MovingWall& mw : movingWalls) {
+        ship.BounceOff(mw.rect);
+    }
 }
 
 bool Level::ObstructsShot(Vector2 c, float r) const { //Projectile collision using raylib function
     if (!CheckCollisionPointRec(c, bounds)) return true;   // left the arena
     for (const Rectangle& w : walls)
         if (CheckCollisionCircleRec(c, r, w)) return true;
+    for (const MovingWall& mw : movingWalls)
+        if (CheckCollisionCircleRec(c, r, mw.rect)) return true;
     return false;
 }
 

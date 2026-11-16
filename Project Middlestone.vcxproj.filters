@@ -42,13 +42,19 @@
     <ClInclude Include="game\include\level\Level.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="game\include\core\BaseEnemy.h">
+    <ClInclude Include="game\include\entities\BaseEnemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="game\include\core\Menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="game\include\core\Timer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\entities\Projectile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="game\include\entities\ProjectileManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -90,6 +96,15 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="game\src\core\Timer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\scenes\SceneLevel1.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\entities\BaseEnemy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\entities\ProjectileManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

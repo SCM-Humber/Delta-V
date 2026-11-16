@@ -152,7 +152,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="game\include\core\BaseEnemy.h" />
+    <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Menu.h" />
@@ -161,11 +161,14 @@
     <ClInclude Include="game\include\core\Timer.h" />
     <ClInclude Include="game\include\core\Version.h" />
     <ClInclude Include="game\include\entities\PlayerShip.h" />
+    <ClInclude Include="game\include\entities\Projectile.h" />
+    <ClInclude Include="game\include\entities\ProjectileManager.h" />
     <ClInclude Include="game\include\level\Level.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\scenes\SceneEngineTest.cpp" />
+    <ClCompile Include="game\scenes\SceneLevel1.cpp" />
     <ClCompile Include="game\scenes\SceneMainMenu.cpp" />
     <ClCompile Include="game\scenes\ScenePlayerTest.cpp" />
     <ClCompile Include="game\scenes\SceneTemplate.cpp" />
@@ -177,7 +180,9 @@
     <ClCompile Include="game\src\core\Menu.cpp" />
     <ClCompile Include="game\src\core\SceneManager.cpp" />
     <ClCompile Include="game\src\core\Timer.cpp" />
+    <ClCompile Include="game\src\entities\BaseEnemy.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
+    <ClCompile Include="game\src\entities\ProjectileManager.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />

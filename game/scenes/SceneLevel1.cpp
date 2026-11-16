@@ -3,6 +3,7 @@
 #include "core/DisplayManager.h"
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
+#include "entities/ProjectileManager.h"
 #include <raylib.h>
 #include <imgui.h>
 
@@ -12,6 +13,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         Level level;
+        ProjectileManager projectiles;
         bool showInstructions = true;
 
     public:
@@ -58,6 +60,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
+            ship.Update();
+
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
             }
@@ -77,7 +81,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
-            ship.FixedUpdate(fixedDeltaTime);
+            ship.FixedUpdate(fixedDeltaTime, projectiles);
+            projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
         }
 
@@ -86,7 +91,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-
+            projectiles.Draw();
             ship.Draw();
 
             if (showInstructions) {
