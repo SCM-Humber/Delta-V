@@ -55,6 +55,12 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "${CMAKE_SOURCE_DIR}/game/assets"
         "${ASSET_DEST}"
     COMMENT "Syncing game/assets to build output..."
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "${JSON_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${JSON_DEST}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/game/json"
+        "${JSON_DEST}"
+    COMMENT "Syncing game/json to build output..."
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

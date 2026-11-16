@@ -52,6 +52,13 @@ void Level::Collide(PlayerShip& ship) const {
     }
 }
 
+void Level::AsteroidCollide(BaseEnemy& a) const {
+    a.BounceBounds(bounds);
+    for (const Rectangle& wall : walls) {
+        a.BounceOff(wall);
+    }
+}
+
 bool Level::ObstructsShot(Vector2 c, float r) const { //Projectile collision using raylib function
     if (!CheckCollisionPointRec(c, bounds)) return true;   // left the arena
     for (const Rectangle& w : walls)

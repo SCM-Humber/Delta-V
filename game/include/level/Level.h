@@ -1,4 +1,5 @@
 #pragma once
+#include "entities/BaseEnemy.h"
 #include <raylib.h>
 #include <vector>
 
@@ -24,6 +25,7 @@ public:
 
     // Bounces the ship off the border and every wall
     void Collide(PlayerShip& ship) const;
+    void AsteroidCollide(BaseEnemy& a) const;
     void Draw() const;
 
     bool ObstructsShot(Vector2 center, float radius) const; //Projectile collision 

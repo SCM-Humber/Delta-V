@@ -107,9 +107,12 @@
     <ClCompile Include="game\src\entities\ProjectileManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="game\scenes\SceneMarcosTest.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="game\src\entities\Enemies.json" />
+    <None Include="game\json\Enemies.json" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="game\assets\logo.png">
