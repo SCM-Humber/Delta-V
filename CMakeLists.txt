@@ -23,6 +23,7 @@ find_package(raylib 5.5 CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(box2d CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 set(SOURCES
     game/src/main.cpp
@@ -30,7 +31,10 @@ set(SOURCES
     game/src/core/DisplayManager.cpp
     game/src/core/SceneManager.cpp
     game/src/core/Menu.cpp
+    game/src/core/Timer.cpp
+    game/src/entities/BaseEnemy.cpp
     game/src/entities/PlayerShip.cpp
+    game/src/entities/ProjectileManager.cpp
     game/src/level/Level.cpp
     vendor/rlImGui/rlImGui.cpp
     # List scenes here
@@ -38,14 +42,18 @@ set(SOURCES
     game/scenes/ScenePlayerTest.cpp
     game/scenes/SceneEngineTest.cpp
     game/scenes/SceneMainMenu.cpp
+    game/scenes/SceneLevel1.cpp
+    game/scenes/SceneMarcosTest.cpp
 )
 
 add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${SOURCES})
 
 if(APPLE)
     set(ASSET_DEST "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources/game/assets")
+    set(JSON_DEST "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources/game/json")
 else()
     set(ASSET_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>/game/assets")
+    set(JSON_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>/game/json")
 endif()
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
@@ -55,6 +63,8 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         "${CMAKE_SOURCE_DIR}/game/assets"
         "${ASSET_DEST}"
     COMMENT "Syncing game/assets to build output..."
+)
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E remove_directory "${JSON_DEST}"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${JSON_DEST}"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -74,6 +84,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     imgui::imgui
     glfw
     box2d::box2d
+    nlohmann_json::nlohmann_json
 )
 
 if(APPLE)
