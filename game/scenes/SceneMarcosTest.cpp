@@ -47,7 +47,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
                 // Check if the "Enemies" array exists and has at least one element
                 if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    // Load just the first item (e.g., Large Asteroid) into our single object
                     asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
                     std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
                 }
@@ -105,7 +104,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
             for (auto& asteroid : asteroids) {
-                asteroid.MoveDirInit();
                 asteroid.FixedUpdate(fixedDeltaTime);
                 level.AsteroidCollide(asteroid);
             }
