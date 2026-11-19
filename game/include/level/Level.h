@@ -38,7 +38,7 @@ public:
 
 private:
     Rectangle bounds = { 20.0f, 20.0f, 1880.0f, 1040.0f };
-    Vector2   spawn = { 960.0f, 540.0f };
+    Vector2   spawn = { 1860.0f, 540.0f };
     std::vector<Rectangle> walls;
     std::vector<MovingWall> movingWalls;
 };

@@ -7,6 +7,10 @@ class PlayerShip {
 public:
 	void Init(Vector2 startPos);
 
+	void Kill();
+
+	bool IsAlive() const { return alive; }
+
 	void Update();
 
 	void FixedUpdate(float dt, ProjectileManager& proj);
@@ -31,6 +35,8 @@ private:
 	float bounceStrength = 0.80f; // 1 = perfect bounce
 	float maxSpeed = 900.0f;
 	Color color = YELLOW;
+
+	bool alive = true;
 
 	void HandleInput(float deltaT);
 

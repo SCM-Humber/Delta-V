@@ -6,9 +6,20 @@ void PlayerShip::Init(Vector2 startPos) {
     vel = { 0.0f, 0.0f };
     angle = 0.0f;
     thrusting = false;
+	alive = true;
+	fireQueued = false;
+	fireCooldown = 0.0f;
+}
+
+void PlayerShip::Kill() {
+    alive = false;
+    thrusting = false;
+    vel = { 0.0f, 0.0f };
+    fireQueued = false;
 }
 
 void PlayerShip::Update() {
+    if (!alive) return;
     if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
 }
 
@@ -89,6 +100,7 @@ void PlayerShip::BounceOff(Rectangle r) {
 }
 
 void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
+    if (!alive) return;
     HandleInput(dt);
 
     fireCooldown -= dt;
@@ -118,6 +130,7 @@ void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
 }
 
 void PlayerShip::Draw() const {
+    if (!alive) return;
     auto xform = [&](Vector2 p) -> Vector2 {
         float s = sinf(angle), c = cosf(angle);
         return { pos.x + p.x * c - p.y * s,

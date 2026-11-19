@@ -1,20 +1,104 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/Timer.h"
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
-#include "entities/ProjectileManager.h"
+#include "entities/BaseEnemy.h"
 #include <raylib.h>
 #include <imgui.h>
+#include <iostream>
 
 namespace { // Wrap the class in an anonymous namespace so we can re-use a generic class name and avoid errors.
 
     class ThisScene : public Scene {
     private:
+        enum class State { Playing, Dead, GameOver };
+
+        static constexpr int maxLives = 3;
+
         PlayerShip ship;
-        Level level;
         ProjectileManager projectiles;
+        std::vector<BaseEnemy> asteroids;
+        std::vector<BaseEnemy> asteroidSpawns; //TEMP. REPLACE WITH SPAWN MANAGER
+        Level level;
         bool showInstructions = true;
+
+        State state = State::Playing;
+        int lives = maxLives;
+        Timer respawnTimer{ 1.5f };
+        Vector2 deathPos = { 0, 0 };
+
+        void BuildLevel() {
+            level.Clear();
+
+            // Outer border (x, y, width, height)
+            level.SetBounds(40, 40, 3760, 2080);
+
+            // Walls
+            level.AddWall(1620, 880, 400, 300);
+            level.AddWall(430, 620, 400, 300);
+            level.AddWall(940, 1200, 400, 300);
+            level.AddWall(2560, 130, 400, 300);
+            level.AddWall(2400, 1600, 400, 300);
+            level.AddWall(1040, 1760, 400, 300);
+
+            // Moving Wall
+            level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
+        }
+
+        void LoadEnemies() {
+            asteroidSpawns.clear();
+            std::ifstream file("game/json/Enemies.json");
+            if (!file.is_open()) {
+                std::cerr << "Could not open Enemies.json\n";
+                return;
+            }
+            try {
+                json j;
+                file >> j;
+                if (j.contains("Enemies") && j["Enemies"].is_array()) {
+                    asteroidSpawns = j["Enemies"].get<std::vector<BaseEnemy>>();
+                }
+            }
+            catch (const json::exception& e) {
+                std::cerr << "Enemies.json error: " << e.what() << "\n";
+            }
+
+            // Initial test positions
+            if (asteroidSpawns.size() >= 3) {
+                asteroidSpawns[0].pos = { 1000.0f, 1000.0f };
+                asteroidSpawns[1].pos = { 1000.0f, 500.0f };
+                asteroidSpawns[2].pos = { 1000.0f, 1400.0f };
+            }
+        }
+
+        // Puts everything back to its starting state. Does not touch lives.
+        void ResetRound() {
+            BuildLevel();                        
+            ship.Init(level.GetSpawn());
+            projectiles.Clear();
+            asteroids = asteroidSpawns;          
+            state = State::Playing;
+        }
+
+        void KillPlayer() {
+            if (state != State::Playing) return; // ignore if already dying
+            deathPos = ship.GetPos();
+            ship.Kill();
+            lives--;
+            state = State::Dead;
+            respawnTimer.Stop();
+            respawnTimer.Start();
+        }
+
+        void DrawLives() const {
+            for (int i = 0; i < lives; ++i) {
+                float x = 3700.0f - i * 70.0f;
+                float y = 110.0f;
+                DrawTriangleLines({ x, y - 25 }, { x - 18, y + 18 }, { x + 18, y + 18 }, YELLOW);
+            }
+        }
 
     public:
         ThisScene() = default;
@@ -22,20 +106,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
-            level.Clear();
-
-            // Outer border (x, y, width, height)
-            level.SetBounds(40, 40, 3760, 2080);
-
-            // Walls
-            level.AddWall(1620, 880, 600, 400);   // center block
-            level.AddWall(600, 600, 600, 120);   // upper-left bar
-            level.AddWall(2640, 1440, 600, 120);   // lower-right bar
-
-            // Where the player starts
-            level.SetSpawn(1920, 400);
-            ship.Init(level.GetSpawn());
-            projectiles.Clear();
+            lives = maxLives;
+            LoadEnemies();      // read the JSON once per scene load
+            ResetRound();
         }
 
         void Update(float deltaTime) override {
@@ -50,7 +123,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     // Otherwise just multiply val by deltaTime.
                     return val * deltaTime;
                 }
-            };
+                };
 
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
@@ -63,6 +136,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             if (IsKeyPressed(KEY_R)) {
                 sceneManager->ChangeScene("ScenePlayerTest");
             }
+            if (IsKeyPressed(KEY_K)) {
+				KillPlayer();
+            }
         }
 
         void FixedUpdate(float fixedDeltaTime) override {
@@ -70,16 +146,30 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             auto dt = [fixedDeltaTime](auto val) {
                 if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
                 else { return val * fixedDeltaTime; }
-            };
+                };
 
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
+            level.FixedUpdate(fixedDeltaTime);
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
-            
+            if (ship.IsAlive()) level.Collide(ship);
 
-            level.Collide(ship);
+            for (auto& asteroid : asteroids) {
+                asteroid.MoveDirInit();
+                asteroid.FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(asteroid);
+            }
+
+            if (state == State::Dead) {
+                respawnTimer.Update(fixedDeltaTime);
+                if (respawnTimer.isFinished()) {
+                    if (lives > 0) ResetRound();
+                    else state = State::GameOver;
+                }
+            }
+
         }
 
         void Render() override {
@@ -89,11 +179,31 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.Draw();
             projectiles.Draw();
             ship.Draw();
+            for (auto& asteroid : asteroids) asteroid.Draw();
+
+            DrawLives();
+
+            if (state == State::Dead) {
+                float t = respawnTimer.getProgress();
+                DrawCircleLinesV(deathPos, 20.0f + t * 160.0f, Fade(YELLOW, 1.0f - t));
+            }
+
+
+            if (state == State::GameOver) {
+                const char* msg = "GAME OVER";
+                const char* sub = "Press R to restart";
+				DrawRectangle(960, 850, 1920, 400, BLACK);
+				DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
-                DrawText("Press R to restart", 50, 100, 40, LIGHTGRAY);
-                DrawText("Press H to hide these instructions", 50, 150, 40, LIGHTGRAY);
+                DrawText("Left Shift to Rotate Faster", 50, 100, 40, LIGHTGRAY);
+                DrawText("Press R to restart", 50, 150, 40, LIGHTGRAY);
+                DrawText("Press H to hide these instructions", 50, 200, 40, LIGHTGRAY);
             }
         }
 
