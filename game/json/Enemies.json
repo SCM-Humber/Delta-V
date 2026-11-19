@@ -4,7 +4,7 @@
       "name": "Large Asteroid",
       "health": 3,
       "damage": 1,
-      "pointDrop": 20,
+      "pointDrop": 100,
       "accel": 1.0,
       "drag":  0.0,
       "turnSpeed": 0.0,
@@ -66,7 +66,7 @@
       "name": "Small Asteroid",
       "health": 1,
       "damage": 1,
-      "pointDrop": 100,
+      "pointDrop": 25,
       "accel": 1.0,
       "drag": 0.0,
       "turnSpeed": 0.0,
@@ -90,6 +90,68 @@
         "r": 255,
         "g": 255,
         "b": 255,
+        "a": 255
+      }
+    },
+    {
+      "name": "The Chaser",
+      "health": 2,
+      "damage": 1,
+      "pointDrop": 200,
+      "accel": 600.0,
+      "drag": 0.15,
+      "turnSpeed": 4.0,
+      "maxSpeed": 500.0,
+      "bounceStrength": 0.8,
+      "radius": 30.0,
+      "angle": 0.0,
+      "vel": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "moveDir": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "pos": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "color": {
+        "r": 135,
+        "g": 60,
+        "b": 195,
+        "a": 255
+      }
+    },
+    {
+      "name": "Turret",
+      "health": 5,
+      "damage": 1,
+      "pointDrop": 150,
+      "accel": 0.0,
+      "drag": 0.0,
+      "turnSpeed": 0.0,
+      "maxSpeed": 0.0,
+      "bounceStrength": 0.0,
+      "radius": 75,
+      "angle": 0.0,
+      "vel": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "moveDir": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "pos": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "color": {
+        "r": 0,
+        "g": 82,
+        "b": 172,
         "a": 255
       }
     }

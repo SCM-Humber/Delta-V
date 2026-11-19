@@ -24,6 +24,7 @@ void BaseEnemy::HandleEnemyMovement(float dt) {
 
 void BaseEnemy::FixedUpdate(float dt) {
 
+    MoveDirInit();
     HandleEnemyMovement(dt);
 
     float damp = expf(-drag * dt);

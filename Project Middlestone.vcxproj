@@ -156,6 +156,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="game\include\core\DamageComponent.h" />
     <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
@@ -167,6 +168,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClInclude Include="game\include\entities\PlayerShip.h" />
     <ClInclude Include="game\include\entities\Projectile.h" />
     <ClInclude Include="game\include\entities\ProjectileManager.h" />
+    <ClInclude Include="game\include\entities\ShipEnemy.h" />
     <ClInclude Include="game\include\level\Level.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
@@ -188,6 +190,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClCompile Include="game\src\entities\BaseEnemy.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
     <ClCompile Include="game\src\entities\ProjectileManager.cpp" />
+    <ClCompile Include="game\src\Entities\ShipEnemy.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />

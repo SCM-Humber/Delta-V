@@ -63,10 +63,21 @@ inline void from_json(const nlohmann::json& j, Color& c) {
 //sends which value is set up at json file (like a setter)
 inline void to_json(nlohmann::json& j, const BaseEnemy& e) {
 	j = {
-		{"name", e.name}, {"health", e.health}, {"damage", e.damage}, {"pointDrop", e.pointDrop},
-		{"accel", e.accel}, { "drag", e.drag }, { "turnSpeed", e.turnSpeed }, {"maxSpeed", e.maxSpeed},
-		{ "bounceStrength", e.bounceStrength }, {"radius", e.radius}, {"angle", e.angle},
-		{ "vel", e.vel }, {"moveDir", e.moveDir}, {"pos", e.pos}, {"color", e.color}
+		{"name", e.name}, 
+		{"health", e.health}, 
+		{"damage", e.damage}, 
+		{"pointDrop", e.pointDrop},
+		{"accel", e.accel}, 
+		{ "drag", e.drag }, 
+		{ "turnSpeed", e.turnSpeed }, 
+		{"maxSpeed", e.maxSpeed},
+		{ "bounceStrength", e.bounceStrength }, 
+		{"radius", e.radius}, 
+		{"angle", e.angle},
+		{ "vel", e.vel }, 
+		{"moveDir", e.moveDir}, 
+		{"pos", e.pos}, 
+		{"color", e.color}
 	};
 }
 
@@ -84,7 +95,7 @@ inline void from_json(const nlohmann::json& j, BaseEnemy& e) {
 	j.at("radius").get_to(e.radius);
 	j.at("angle").get_to(e.angle);
 	j.at("vel").get_to(e.vel);
-	j.at("moveDir").get_to(e.moveDir);
+	j.at("moveDir").get_to(e.moveDir); 
 	j.at("pos").get_to(e.pos);
 	j.at("color").get_to(e.color);
 }
