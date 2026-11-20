@@ -1,6 +1,7 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/InputHandler.h"
 #include <raylib.h>
 #include <core/Menu.h>
 #include <imgui.h>
@@ -13,6 +14,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         Image logoSrc = {};
         Texture2D logo = {};
 
+        InputHandler input;
+
     public:
         ThisScene() = default;
         ~ThisScene() override = default;
@@ -22,7 +25,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             mainMenu.AddMenuItem({
                 .label = "Start Game",
                 .action = [this]() {
-                    sceneManager->ChangeScene("ScenePlayerTest");
+                    sceneManager->ChangeScene("SceneLevel1");
                 }
             });
 
@@ -61,13 +64,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
-            if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP)) {
+            if (input.MenuUp.Pressed()) {
                 mainMenu.MoveUp();
             }
-            if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN)) {
+            if (input.MenuDown.Pressed()) {
                 mainMenu.MoveDown();
             }
-            if (IsKeyPressed(KEY_ENTER)) {
+            if (input.MenuSelect.Pressed()) {
                 mainMenu.Select();
             }
 

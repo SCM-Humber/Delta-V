@@ -1,5 +1,4 @@
 #include "Core/Engine.h"
-#include "core/Version.h"
 #include "rlImgui/rlImGui.h"
 #include <imgui.h>
 
@@ -9,7 +8,7 @@ bool Engine::Initialize() {
     // going to be very simple, this shouldn't be an issue even at 4K. If this becomes
     // a problem I'll consider fixing it to make it dynamic. I'd rather not though.
     // NOTE: Trying this whole GitHub version numbering thing. May remove later.
-    display.Initialize(3840, 2160, TextFormat("Project Middlestone [%s]", ENGINE_VERSION));
+    display.Initialize(3840, 2160, TextFormat("Delta V - Extraspatial Vector Ship"));
 
     // Setup ImGui
     rlImGuiSetup(true);

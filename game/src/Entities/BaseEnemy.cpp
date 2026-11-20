@@ -109,4 +109,3 @@ void BaseEnemy::BounceOff(Rectangle r) {
         vel.y += normal.y * j;
     }
 }
-

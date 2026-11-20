@@ -15,6 +15,16 @@ void DisplayManager::Initialize(int width, int height, const char* title) {
     viewport = LoadRenderTexture(viewportWidth, viewportHeight);
     // Set viewport filtering to bilinear.
     SetTextureFilter(viewport.texture, TEXTURE_FILTER_BILINEAR);
+
+    // Load the universal database file at runtime
+    char* mappings = LoadFileText("game/json/gamecontrollerdb.txt");
+    if (mappings != nullptr) {
+        int count = SetGamepadMappings(mappings);
+        TraceLog(LOG_INFO, "Loaded %d controller mappings from file.", count);
+        UnloadFileText(mappings); // Free memory once applied
+    } else {
+        TraceLog(LOG_WARNING, "game/json/gamecontrollerdb.txt not found. Using default mappings.");
+    }
 }
 
 void DisplayManager::Shutdown() {

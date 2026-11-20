@@ -1,6 +1,6 @@
 #pragma once
 #include <raylib.h>
-#include "entities/Projectile.h"
+#include "core/InputHandler.h"
 #include "entities/ProjectileManager.h"
 
 class PlayerShip {
@@ -46,4 +46,6 @@ private:
 	float angle = 0.0f;   // radians, 0 = facing up
 	float radius = 30.0f;
 	bool thrusting = false;
+
+	InputHandler input;
 };

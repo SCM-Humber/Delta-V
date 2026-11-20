@@ -1,4 +1,5 @@
 #include "entities/PlayerShip.h"
+#include "core/InputHandler.h"
 #include <cmath>
 
 void PlayerShip::Init(Vector2 startPos) {
@@ -9,12 +10,36 @@ void PlayerShip::Init(Vector2 startPos) {
 }
 
 void PlayerShip::Update() {
-    if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
+    if (input.FireWeapon.Pressed()) fireQueued = true;
 }
 
 void PlayerShip::HandleInput(float dt) {
 
-    if (IsKeyDown(KEY_LEFT_SHIFT)) turnSpeed = 8.0f;
+    if (input.QuickTurn.Held()) {
+        turnSpeed = 8.0f;
+    } else {
+        turnSpeed = 4.0f;
+    }
+
+    if (input.Accelerate.Held()) {
+        thrusting = true;
+        Vector2 facing = { sinf(angle), -cosf(angle) };
+        vel.x += facing.x * thrustAccel * dt;
+        vel.y += facing.y * thrustAccel * dt;
+    } else {
+        thrusting = false;
+    }
+
+    if (input.TurnLeft.Held() && input.TurnRight.Held()) {
+        // SOCD ("Simultaneous Opposite Cardinal Directions") input cleaning
+        // Do nothing if both left and right are pressed at the same time.
+    } else if (input.TurnLeft.Held()) {
+        angle -= turnSpeed * dt;
+    } else if (input.TurnRight.Held()) {
+        angle += turnSpeed * dt;
+    }
+
+    /*if (IsKeyDown(KEY_LEFT_SHIFT)) turnSpeed = 8.0f;
     else turnSpeed = 4.0f;
 
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  angle -= turnSpeed * dt;
@@ -25,7 +50,7 @@ void PlayerShip::HandleInput(float dt) {
         Vector2 facing = { sinf(angle), -cosf(angle) };
         vel.x += facing.x * thrustAccel * dt;
         vel.y += facing.y * thrustAccel * dt;
-    }
+    }*/
 }
 void PlayerShip::BounceBounds(Rectangle b) {
     float left = b.x + radius, right = b.x + b.width - radius;

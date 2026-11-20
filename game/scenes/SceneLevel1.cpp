@@ -6,6 +6,7 @@
 #include "entities/ProjectileManager.h"
 #include <raylib.h>
 #include <imgui.h>
+#include <iostream>
 
 namespace { // Wrap the class in an anonymous namespace so we can re-use a generic class name and avoid errors.
 
@@ -13,6 +14,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         Level level;
+        std::vector<BaseEnemy> asteroids;
         ProjectileManager projectiles;
         bool showInstructions = true;
 
@@ -41,6 +43,30 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Where the player starts
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
+
+            // Load from JSON file
+            std::ifstream file("game/json/Enemies.json");
+
+            if (file.is_open()) {
+                json j;
+                file >> j;
+
+                // Check if the "Enemies" array exists and has at least one element
+                if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
+                    // Load just the first item (e.g., Large Asteroid) into our single object
+                    asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
+                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
+                }
+                file.close();
+            }
+            else {
+                std::cerr << "Could not open enemies.json\n";
+            }
+
+            //Initial test positions
+            asteroids[0].pos = { 1000.0f, 1000.0f };
+            asteroids[1].pos = { 1000.0f, 500.0f };
+            asteroids[2].pos = { 1000.0f, 1400.0f };
         }
 
         void Update(float deltaTime) override {
@@ -84,6 +110,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
+            for (auto& asteroid : asteroids) {
+                asteroid.MoveDirInit();
+                asteroid.FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(asteroid);
+            }
         }
 
         void Render() override {
@@ -91,6 +122,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
+
+            for (auto& asteroid : asteroids) {
+                asteroid.Draw();
+            }
             projectiles.Draw();
             ship.Draw();
 
