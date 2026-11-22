@@ -1,20 +1,9 @@
 #include <entities/BaseEnemy.h>
 #include <cmath>
 
-
 void BaseEnemy::MoveDirInit() {
-    if (isInit) return;
-
-    float randomAngle = static_cast<float>(GetRandomValue(0, 628)) / 100.0f;
-
-    // Choose an initial speed (e.g., half of maxSpeed)
-    float startSpeed = maxSpeed;
-
-    // Setting initial velocity 
-    vel.x = cosf(randomAngle) * startSpeed;
-    vel.y = sinf(randomAngle) * startSpeed;
-
-    isInit = true;
+    vel.x = 0;
+    vel.y = 0;
 }
 
 void BaseEnemy::HandleEnemyMovement(float dt) {
@@ -44,7 +33,7 @@ void BaseEnemy::FixedUpdate(float dt) {
 
 void BaseEnemy::Draw() const {
 
-    DrawCircleLinesV(pos, radius, color);
+    DrawCircleLinesV(pos, radius, SKYBLUE);
 }
 
 void BaseEnemy::BounceBounds(Rectangle bounds) {

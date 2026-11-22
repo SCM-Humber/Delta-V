@@ -26,18 +26,17 @@ struct BaseEnemy {
 
 	bool operator==(const BaseEnemy&) const { };
 
-	void MoveDirInit();
+	virtual void MoveDirInit();
 
 	void FixedUpdate(float dt);
 
-	void Draw() const;
+	virtual void Draw() const;
 
 	void BounceBounds(Rectangle bounds);
 	void BounceOff(Rectangle wall);
 
 private:
 	void HandleEnemyMovement(float dt);
-	bool isInit = false;
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {

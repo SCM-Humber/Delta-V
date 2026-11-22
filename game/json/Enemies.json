@@ -134,7 +134,7 @@
       "turnSpeed": 0.0,
       "maxSpeed": 0.0,
       "bounceStrength": 0.0,
-      "radius": 75,
+      "radius": 150,
       "angle": 0.0,
       "vel": {
         "x": 0.0,

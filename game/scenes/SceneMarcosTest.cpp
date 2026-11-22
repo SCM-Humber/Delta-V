@@ -4,6 +4,7 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
+#include "entities/Asteroids.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -14,7 +15,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         ProjectileManager projectiles;
-        std::vector<BaseEnemy> asteroids;
+        std::vector<Asteroids> asteroids;
         Level level;
         bool showInstructions = true;
 
@@ -47,9 +48,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
                 // Check if the "Enemies" array exists and has at least one element
                 if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
+                    asteroids = j["Enemies"].get<std::vector<Asteroids>>();
                     std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
                 }
+
                 file.close();
             }
             else {
