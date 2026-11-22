@@ -8,6 +8,13 @@
 using json = nlohmann::json;
 
 struct BaseEnemy {
+	enum EnemyType {
+		ASTEROID_LARGE,
+		ASTEROID_MEDIUM,
+		ASTEROID_SMALL
+	};
+
+	EnemyType type;
 	std::string name;
 	int health;
 	int damage;
@@ -24,7 +31,9 @@ struct BaseEnemy {
 	Vector2 pos;
 	Color color;
 
-	bool operator==(const BaseEnemy&) const { };
+	// bool operator==(const BaseEnemy&) const { };
+
+	static std::unique_ptr<BaseEnemy> Create(Vector2 pos, EnemyType t);
 
 	void MoveDirInit();
 
@@ -63,7 +72,7 @@ inline void from_json(const nlohmann::json& j, Color& c) {
 //sends which value is set up at json file (like a setter)
 inline void to_json(nlohmann::json& j, const BaseEnemy& e) {
 	j = {
-		{"name", e.name}, {"health", e.health}, {"damage", e.damage}, {"pointDrop", e.pointDrop},
+		{"type", e.type}, {"name", e.name}, {"health", e.health}, {"damage", e.damage}, {"pointDrop", e.pointDrop},
 		{"accel", e.accel}, { "drag", e.drag }, { "turnSpeed", e.turnSpeed }, {"maxSpeed", e.maxSpeed},
 		{ "bounceStrength", e.bounceStrength }, {"radius", e.radius}, {"angle", e.angle},
 		{ "vel", e.vel }, {"moveDir", e.moveDir}, {"pos", e.pos}, {"color", e.color}
@@ -72,6 +81,7 @@ inline void to_json(nlohmann::json& j, const BaseEnemy& e) {
 
 //Gets the data listed from the json file (like a getter)
 inline void from_json(const nlohmann::json& j, BaseEnemy& e) {
+	j.at("type").get_to(e.type);
 	j.at("name").get_to(e.name);
 	j.at("health").get_to(e.health);
 	j.at("damage").get_to(e.damage);

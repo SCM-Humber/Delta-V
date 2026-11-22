@@ -14,7 +14,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         Level level;
-        std::vector<BaseEnemy> asteroids;
+        std::vector<std::unique_ptr<BaseEnemy>> asteroids;
         ProjectileManager projectiles;
         bool showInstructions = true;
 
@@ -44,29 +44,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
 
-            // Load from JSON file
-            std::ifstream file("game/json/Enemies.json");
-
-            if (file.is_open()) {
-                json j;
-                file >> j;
-
-                // Check if the "Enemies" array exists and has at least one element
-                if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    // Load just the first item (e.g., Large Asteroid) into our single object
-                    asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
-                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
-                }
-                file.close();
-            }
-            else {
-                std::cerr << "Could not open enemies.json\n";
-            }
-
             //Initial test positions
-            asteroids[0].pos = { 1000.0f, 1000.0f };
-            asteroids[1].pos = { 1000.0f, 500.0f };
-            asteroids[2].pos = { 1000.0f, 1400.0f };
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, BaseEnemy::ASTEROID_LARGE));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, BaseEnemy::ASTEROID_MEDIUM));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, BaseEnemy::ASTEROID_SMALL));
         }
 
         void Update(float deltaTime) override {
@@ -111,9 +92,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
             for (auto& asteroid : asteroids) {
-                asteroid.MoveDirInit();
-                asteroid.FixedUpdate(fixedDeltaTime);
-                level.AsteroidCollide(asteroid);
+                asteroid->FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(*asteroid);
             }
         }
 
@@ -124,7 +104,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.Draw();
 
             for (auto& asteroid : asteroids) {
-                asteroid.Draw();
+                asteroid->Draw();
             }
             projectiles.Draw();
             ship.Draw();

@@ -156,6 +156,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="game\include\core\InputHandler.h" />
     <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
@@ -197,6 +198,9 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   </ItemGroup>
   <ItemGroup>
     <Image Include="game\assets\logo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="game\json\gamecontrollerdb.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

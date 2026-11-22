@@ -57,6 +57,9 @@
     <ClInclude Include="game\include\entities\ProjectileManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\core\InputHandler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -118,5 +121,8 @@
     <Image Include="game\assets\logo.png">
       <Filter>Resource Files</Filter>
     </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="game\json\gamecontrollerdb.txt" />
   </ItemGroup>
 </Project>

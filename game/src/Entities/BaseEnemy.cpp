@@ -1,6 +1,29 @@
 #include <entities/BaseEnemy.h>
 #include <cmath>
 
+std::unique_ptr<BaseEnemy> BaseEnemy::Create(Vector2 pos, EnemyType t) {
+    std::ifstream file("game/json/Enemies.json"); // Adjust path to match your working directory
+    if (!file.is_open()) {
+        TraceLog(LOG_ERROR, "BaseEnemy::Create: Could not open Enemies.json");
+        return nullptr;
+    }
+
+    json data;
+    file >> data;
+
+    for (const auto& entry : data.at("Enemies")) {
+        if (entry.at("type").get<int>() == static_cast<int>(t)) {
+            auto enemy = std::make_unique<BaseEnemy>();
+            entry.get_to(*enemy);
+            enemy->pos = pos;
+            enemy->MoveDirInit();
+            return enemy;
+        }
+    }
+
+    TraceLog(LOG_ERROR, "BaseEnemy::Create: EnemyType %d not found in JSON", static_cast<int>(t));
+    return nullptr;
+}
 
 void BaseEnemy::MoveDirInit() {
     if (isInit) return;
