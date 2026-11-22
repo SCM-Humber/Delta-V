@@ -58,9 +58,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //}
 
             //Initial test positions
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, BaseEnemy::ASTEROID_LARGE));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, BaseEnemy::ASTEROID_MEDIUM));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, BaseEnemy::ASTEROID_SMALL));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, "Large Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, "Medium Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, "Small Asteroid"));
         }
 
         void Update(float deltaTime) override {

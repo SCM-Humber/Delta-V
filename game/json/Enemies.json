@@ -1,7 +1,6 @@
 {
   "Enemies": [
     {
-      "type":  0,
       "name": "Large Asteroid",
       "health": 3,
       "damage": 1,
@@ -33,7 +32,6 @@
       }
     },
     {
-      "type": 1,
       "name": "Medium Asteroid",
       "health": 2,
       "damage": 1,
@@ -65,7 +63,6 @@
       }
     },
     {
-      "type": 2,
       "name": "Small Asteroid",
       "health": 1,
       "damage": 1,
