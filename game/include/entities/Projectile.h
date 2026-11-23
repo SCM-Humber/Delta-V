@@ -10,6 +10,7 @@ struct Projectile {
     float life = 0.0f;   // seconds before removal
     int damage = 1;
     Faction faction = Faction::Player;
+    Faction enemyFaction = Faction::Enemy;
     Color color = SKYBLUE;
     bool active = false;
 };

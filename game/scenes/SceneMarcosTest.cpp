@@ -5,6 +5,8 @@
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
 #include "entities/Asteroids.h"
+#include "entities/ShipEnemy.h"
+#include "entities/Turret.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -16,6 +18,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         PlayerShip ship;
         ProjectileManager projectiles;
         std::vector<Asteroids> asteroids;
+        ShipEnemy chaserShip;
+        Turret theShooter;
         Level level;
         bool showInstructions = true;
 
@@ -46,9 +50,21 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 json j;
                 file >> j;
 
-                // Check if the "Enemies" array exists and has at least one element
+                //Check if the "Enemies" array exists and has at least one element
                 if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    asteroids = j["Enemies"].get<std::vector<Asteroids>>();
+                    //makes an iterator 
+                    const auto& enemies = j["Enemies"];
+
+                    //Safely determine the limit (3, or fewer if the array is smaller)
+                   size_t count = std::min<size_t>(3, enemies.size());
+
+                    //makes all 3 asteroids (first 3 items in json)
+                    asteroids = std::vector<Asteroids>(enemies.begin(), enemies.begin() + 3);
+
+                    chaserShip = enemies[3].get<ShipEnemy>();
+
+                    theShooter = enemies[4].get<Turret>();
+
                     std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
                 }
 
@@ -62,6 +78,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             asteroids[0].pos = { 1000.0f, 1000.0f };
             asteroids[1].pos = { 1000.0f, 500.0f };
             asteroids[2].pos = { 1000.0f, 1400.0f };
+            chaserShip.pos = { 2000.0f, 500.0f };
+            theShooter.pos = { 2600.0f, 500.0f };
         }
 
         void Update(float deltaTime) override {
@@ -109,7 +127,12 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 asteroid.FixedUpdate(fixedDeltaTime);
                 level.AsteroidCollide(asteroid);
             }
-
+            chaserShip.FixedUpdate(fixedDeltaTime);
+            chaserShip.ChasePlayer(ship);
+            level.AsteroidCollide(chaserShip);
+            theShooter.LookAtPlayer(ship);
+            theShooter.TurretFixedUpdate(fixedDeltaTime, projectiles);
+            level.AsteroidCollide(theShooter);
         }
 
         void Render() override {
@@ -123,6 +146,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             for (auto& asteroid : asteroids) {
                 asteroid.Draw();
             }
+
+            chaserShip.Draw();
+
+            theShooter.Draw();
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
