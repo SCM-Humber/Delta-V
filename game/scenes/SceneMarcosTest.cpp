@@ -4,6 +4,9 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
+#include "entities/Asteroids.h"
+#include "entities/ShipEnemy.h"
+#include "entities/Turret.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -14,7 +17,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         ProjectileManager projectiles;
-        std::vector<std::unique_ptr<BaseEnemy>> asteroids;
+        std::vector<Asteroids> asteroids;
+        ShipEnemy chaserShip;
+        Turret theShooter;
         Level level;
         bool showInstructions = true;
 
@@ -38,29 +43,43 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
 
-            //// Load from JSON file
-            //std::ifstream file("game/json/Enemies.json");
+            // Load from JSON file
+            std::ifstream file("game/json/Enemies.json");
 
-            //if (file.is_open()) {
-            //    json j;
-            //    file >> j;
+            if (file.is_open()) {
+                json j;
+                file >> j;
 
-            //    // Check if the "Enemies" array exists and has at least one element
-            //    if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-            //        // Load just the first item (e.g., Large Asteroid) into our single object
-            //        asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
-            //        std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
-            //    }
-            //    file.close();
-            //}
-            //else {
-            //    std::cerr << "Could not open enemies.json\n";
-            //}
+                //Check if the "Enemies" array exists and has at least one element
+                if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
+                    //makes an iterator 
+                    const auto& enemies = j["Enemies"];
+
+                    //Safely determine the limit (3, or fewer if the array is smaller)
+                   size_t count = std::min<size_t>(3, enemies.size());
+
+                    //makes all 3 asteroids (first 3 items in json)
+                    asteroids = std::vector<Asteroids>(enemies.begin(), enemies.begin() + 3);
+
+                    chaserShip = enemies[3].get<ShipEnemy>();
+
+                    theShooter = enemies[4].get<Turret>();
+
+                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
+                }
+
+                file.close();
+            }
+            else {
+                std::cerr << "Could not open enemies.json\n";
+            }
 
             //Initial test positions
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, "Large Asteroid"));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, "Medium Asteroid"));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, "Small Asteroid"));
+            asteroids[0].pos = { 1000.0f, 1000.0f };
+            asteroids[1].pos = { 1000.0f, 500.0f };
+            asteroids[2].pos = { 1000.0f, 1400.0f };
+            chaserShip.pos = { 2000.0f, 500.0f };
+            theShooter.pos = { 2600.0f, 500.0f };
         }
 
         void Update(float deltaTime) override {
@@ -105,11 +124,15 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
             for (auto& asteroid : asteroids) {
-                //asteroid->MoveDirInit();
-                asteroid->FixedUpdate(fixedDeltaTime);
-                level.AsteroidCollide(*asteroid);
+                asteroid.FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(asteroid);
             }
-
+            chaserShip.FixedUpdate(fixedDeltaTime);
+            chaserShip.ChasePlayer(ship);
+            level.AsteroidCollide(chaserShip);
+            theShooter.LookAtPlayer(ship);
+            theShooter.TurretFixedUpdate(fixedDeltaTime, projectiles);
+            level.AsteroidCollide(theShooter);
         }
 
         void Render() override {
@@ -121,8 +144,12 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.Draw();
 
             for (auto& asteroid : asteroids) {
-                asteroid->Draw();
+                asteroid.Draw();
             }
+
+            chaserShip.Draw();
+
+            theShooter.Draw();
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
