@@ -14,7 +14,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         ProjectileManager projectiles;
-        std::vector<BaseEnemy> asteroids;
+        std::vector<std::unique_ptr<BaseEnemy>> asteroids;
         Level level;
         bool showInstructions = true;
 
@@ -38,28 +38,29 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
 
-            // Load from JSON file
-            std::ifstream file("game/json/Enemies.json");
+            //// Load from JSON file
+            //std::ifstream file("game/json/Enemies.json");
 
-            if (file.is_open()) {
-                json j;
-                file >> j;
+            //if (file.is_open()) {
+            //    json j;
+            //    file >> j;
 
-                // Check if the "Enemies" array exists and has at least one element
-                if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
-                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
-                }
-                file.close();
-            }
-            else {
-                std::cerr << "Could not open enemies.json\n";
-            }
+            //    // Check if the "Enemies" array exists and has at least one element
+            //    if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
+            //        // Load just the first item (e.g., Large Asteroid) into our single object
+            //        asteroids = j["Enemies"].get<std::vector<BaseEnemy>>();
+            //        std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
+            //    }
+            //    file.close();
+            //}
+            //else {
+            //    std::cerr << "Could not open enemies.json\n";
+            //}
 
             //Initial test positions
-            asteroids[0].pos = { 1000.0f, 1000.0f };
-            asteroids[1].pos = { 1000.0f, 500.0f };
-            asteroids[2].pos = { 1000.0f, 1400.0f };
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, "Large Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, "Medium Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, "Small Asteroid"));
         }
 
         void Update(float deltaTime) override {
@@ -104,8 +105,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
             for (auto& asteroid : asteroids) {
-                asteroid.FixedUpdate(fixedDeltaTime);
-                level.AsteroidCollide(asteroid);
+                //asteroid->MoveDirInit();
+                asteroid->FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(*asteroid);
             }
 
         }
@@ -119,7 +121,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.Draw();
 
             for (auto& asteroid : asteroids) {
-                asteroid.Draw();
+                asteroid->Draw();
             }
 
             if (showInstructions) {

@@ -24,7 +24,9 @@ struct BaseEnemy {
 	Vector2 pos;
 	Color color;
 
-	bool operator==(const BaseEnemy&) const { };
+	// bool operator==(const BaseEnemy&) const { };
+
+	static std::unique_ptr<BaseEnemy> Create(Vector2 pos, std::string name);
 
 	void MoveDirInit();
 

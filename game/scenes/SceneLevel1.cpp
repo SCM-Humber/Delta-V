@@ -6,6 +6,7 @@
 #include "entities/ProjectileManager.h"
 #include <raylib.h>
 #include <imgui.h>
+#include <iostream>
 
 namespace { // Wrap the class in an anonymous namespace so we can re-use a generic class name and avoid errors.
 
@@ -13,6 +14,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         Level level;
+        std::vector<std::unique_ptr<BaseEnemy>> asteroids;
         ProjectileManager projectiles;
         bool showInstructions = true;
 
@@ -41,6 +43,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Where the player starts
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
+
+            //Initial test positions
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, "Large Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, "Medium Asteroid"));
+            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, "Small Asteroid"));
         }
 
         void Update(float deltaTime) override {
@@ -84,6 +91,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
+            for (auto& asteroid : asteroids) {
+                asteroid->FixedUpdate(fixedDeltaTime);
+                level.AsteroidCollide(*asteroid);
+            }
         }
 
         void Render() override {
@@ -91,6 +102,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
+
+            for (auto& asteroid : asteroids) {
+                asteroid->Draw();
+            }
             projectiles.Draw();
             ship.Draw();
 

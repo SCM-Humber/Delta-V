@@ -73,8 +73,10 @@ private:
 
     static std::unordered_map<std::string, SceneCreator>& GetRegistry();
 
-    bool drawSceneSwitcher = true;
-    bool drawSceneDebugUI = true;
+    bool drawSceneSwitcher = false;
+    bool drawSceneDebugUI = false;
+
+    bool hasScanned = false;
 };
 
 // _registered_scene is a dummy variable that only exists to force the compiler to run AutoRegister when it evaluates REGISTER_SCENE
