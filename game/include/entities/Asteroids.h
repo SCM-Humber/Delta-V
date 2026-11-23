@@ -4,7 +4,7 @@
 
 struct Asteroids : public BaseEnemy {
 
-	bool operator==(const Asteroids&) const {};
+	bool operator==(const Asteroids&) const { };
 
 	virtual void MoveDirInit() override;
 

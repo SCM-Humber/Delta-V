@@ -4,6 +4,7 @@
 #include <raymath.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include "PlayerShip.h"
 
 using json = nlohmann::json;
 
@@ -36,7 +37,7 @@ struct BaseEnemy {
 	void BounceOff(Rectangle wall);
 
 private:
-	void HandleEnemyMovement(float dt);
+	virtual void HandleEnemyMovement(float dt);
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {
