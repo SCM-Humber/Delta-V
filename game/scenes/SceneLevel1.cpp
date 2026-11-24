@@ -4,6 +4,7 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/ProjectileManager.h"
+#include "core/Spawner.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -14,9 +15,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         Level level;
-        std::vector<std::unique_ptr<BaseEnemy>> asteroids;
         ProjectileManager projectiles;
         bool showInstructions = true;
+        Spawner spawner;
 
     public:
         ThisScene() = default;
@@ -44,10 +45,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.SetSpawn(1920, 400);
             ship.Init(level.GetSpawn());
 
-            //Initial test positions
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1000.0f }, "Large Asteroid"));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 500.0f }, "Medium Asteroid"));
-            asteroids.push_back(BaseEnemy::Create({ 1000.0f, 1400.0f }, "Small Asteroid"));
+            spawner.AddSpawnPoint({ 2600, 800 });
+            spawner.AddWave({ {{"Large Asteroid", 6}}, 2.0f, 0.5f });
+            spawner.Start();
         }
 
         void Update(float deltaTime) override {
@@ -62,7 +62,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     // Otherwise just multiply val by deltaTime.
                     return val * deltaTime;
                 }
-            };
+                };
 
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
@@ -75,6 +75,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             if (IsKeyPressed(KEY_R)) {
                 sceneManager->ChangeScene("SceneLevel1");
             }
+
+            spawner.Update(deltaTime);
         }
 
         void FixedUpdate(float fixedDeltaTime) override {
@@ -82,7 +84,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             auto dt = [fixedDeltaTime](auto val) {
                 if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
                 else { return val * fixedDeltaTime; }
-            };
+                };
 
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
@@ -91,9 +93,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
-            for (auto& asteroid : asteroids) {
-                asteroid->FixedUpdate(fixedDeltaTime);
-                level.AsteroidCollide(*asteroid);
+            spawner.FixedUpdate(fixedDeltaTime);   // moves every enemy the spawner owns (don't also move them below)
+            for (auto& asteroid : spawner.Enemies()) {
+                level.AsteroidCollide(*asteroid);   // walls and level bounds
             }
         }
 
@@ -103,9 +105,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             level.Draw();
 
-            for (auto& asteroid : asteroids) {
-                asteroid->Draw();
-            }
+            spawner.Draw();
             projectiles.Draw();
             ship.Draw();
 

@@ -172,6 +172,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClInclude Include="game\include\entities\ShipEnemy.h" />
     <ClInclude Include="game\include\entities\Turret.h" />
     <ClInclude Include="game\include\level\Level.h" />
+    <ClInclude Include="game\include\core\Spawner.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
   <ItemGroup>
@@ -180,6 +181,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClCompile Include="game\scenes\SceneMainMenu.cpp" />
     <ClCompile Include="game\scenes\SceneMarcosTest.cpp" />
     <ClCompile Include="game\scenes\ScenePlayerTest.cpp" />
+    <ClCompile Include="game\scenes\SceneSpawnerTest.cpp" />
     <ClCompile Include="game\scenes\SceneTemplate.cpp" />
     <ClCompile Include="game\src\core\DisplayManager.cpp" />
     <ClCompile Include="game\src\core\Engine.cpp">
@@ -197,6 +199,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClCompile Include="game\src\Entities\Turret.cpp" />
     <ClCompile Include="game\src\level\Level.cpp" />
     <ClCompile Include="game\src\main.cpp" />
+    <ClCompile Include="game\src\core\Spawner.cpp" />
     <ClCompile Include="vendor\rlImGui\rlImGui.cpp" />
   </ItemGroup>
   <ItemGroup>
