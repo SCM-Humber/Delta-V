@@ -10,6 +10,7 @@ using json = nlohmann::json;
 
 struct BaseEnemy {
 	std::string name;
+	std::string splitInto;
 	int health;
 	int damage;
 	int pointDrop;
@@ -30,6 +31,8 @@ struct BaseEnemy {
 	// bool operator==(const BaseEnemy&) const { };
 
 	static std::unique_ptr<BaseEnemy> Create(Vector2 pos, std::string name);
+
+	void Launch(Vector2 dir);
 
 	virtual void MoveDirInit();
 
@@ -67,7 +70,7 @@ inline void from_json(const nlohmann::json& j, Color& c) {
 //sends which value is set up at json file (like a setter)
 inline void to_json(nlohmann::json& j, const BaseEnemy& e) {
 	j = {
-		{"name", e.name}, 
+		{"name", e.name},
 		{"health", e.health}, 
 		{"damage", e.damage}, 
 		{"pointDrop", e.pointDrop},
@@ -81,7 +84,8 @@ inline void to_json(nlohmann::json& j, const BaseEnemy& e) {
 		{ "vel", e.vel }, 
 		{"moveDir", e.moveDir}, 
 		{"pos", e.pos}, 
-		{"color", e.color}
+		{"color", e.color},
+		{"splitInto", e.splitInto}
 	};
 }
 
@@ -102,4 +106,5 @@ inline void from_json(const nlohmann::json& j, BaseEnemy& e) {
 	j.at("moveDir").get_to(e.moveDir); 
 	j.at("pos").get_to(e.pos);
 	j.at("color").get_to(e.color);
+	e.splitInto = j.value("splitInto", "");
 }

@@ -21,6 +21,7 @@ set(SOURCES
     game/src/core/Menu.cpp
     game/src/core/Timer.cpp
     game/src/core/Spawner.cpp
+    game/src/core/DamageComponent.cpp
     game/src/entities/BaseEnemy.cpp
     game/src/entities/PlayerShip.cpp
     game/src/entities/ProjectileManager.cpp
