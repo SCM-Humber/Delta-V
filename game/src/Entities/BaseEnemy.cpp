@@ -21,7 +21,7 @@ std::unique_ptr<BaseEnemy> BaseEnemy::Create(Vector2 pos, std::string name) {
         }
     }
 
-    TraceLog(LOG_ERROR, "BaseEnemy::Create: Enemy named %d not found in JSON", name);
+    //TraceLog(LOG_ERROR, "BaseEnemy::Create: Enemy named %d not found in JSON", name);
     return nullptr;
 }
 

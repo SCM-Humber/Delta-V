@@ -20,9 +20,13 @@ set(SOURCES
     game/src/core/SceneManager.cpp
     game/src/core/Menu.cpp
     game/src/core/Timer.cpp
+    game/src/core/Spawner.cpp
     game/src/entities/BaseEnemy.cpp
     game/src/entities/PlayerShip.cpp
     game/src/entities/ProjectileManager.cpp
+    game/src/entities/Asteroids.cpp
+    game/src/entities/ShipEnemy.cpp
+    game/src/entities/Turret.cpp
     game/src/level/Level.cpp
     vendor/rlImGui/rlImGui.cpp
     # List scenes here
@@ -32,6 +36,7 @@ set(SOURCES
     game/scenes/SceneMainMenu.cpp
     game/scenes/SceneLevel1.cpp
     game/scenes/SceneMarcosTest.cpp
+    game/scenes/SceneSpawnerTest.cpp
 )
 
 add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${SOURCES})
