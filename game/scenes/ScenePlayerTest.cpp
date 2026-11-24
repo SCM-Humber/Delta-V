@@ -2,6 +2,7 @@
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
 #include "core/Timer.h"
+#include "core/DamageComponent.h"    
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
@@ -13,7 +14,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
-        enum class State { Playing, Dead, GameOver };
+        enum class State { Playing, Dead, GameOver, Victory };
 
         static constexpr int maxLives = 3;
 
@@ -22,7 +23,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         std::vector<BaseEnemy> asteroids;
         std::vector<BaseEnemy> asteroidSpawns; //TEMP. REPLACE WITH SPAWN MANAGER
         Level level;
-        bool showInstructions = true;
+        bool showInstructions = false;
 
         State state = State::Playing;
         int lives = maxLives;
@@ -32,19 +33,15 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         void BuildLevel() {
             level.Clear();
 
-            // Outer border (x, y, width, height)
-            level.SetBounds(40, 40, 3760, 2080);
+            const float W = 3840.0f, H = 2160.0f;
+            const float border = 40.0f;
+            level.SetBounds(border, border, W - border * 2, H - border * 2);
 
-            // Walls
-            level.AddWall(1620, 880, 400, 300);
-            level.AddWall(430, 620, 400, 300);
-            level.AddWall(940, 1200, 400, 300);
-            level.AddWall(2560, 130, 400, 300);
-            level.AddWall(2400, 1600, 400, 300);
-            level.AddWall(1040, 1760, 400, 300);
+            // One big rectangle in the middle, Omega Race style :)
+            const float wallW = 2000.0f, wallH = 800.0f;
+            level.AddWall((W - wallW) * 0.5f, (H - wallH) * 0.5f, wallW, wallH);
 
-            // Moving Wall
-            level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
+            level.SetSpawn(W * 0.5f, 360.0f);    // top lane, centered
         }
 
         void LoadEnemies() {
@@ -67,9 +64,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // Initial test positions
             if (asteroidSpawns.size() >= 3) {
-                asteroidSpawns[0].pos = { 1000.0f, 1000.0f };
-                asteroidSpawns[1].pos = { 1000.0f, 500.0f };
-                asteroidSpawns[2].pos = { 1000.0f, 1400.0f };
+                asteroidSpawns[0].pos = { 600.0f,  1080.0f };   // left lane
+                asteroidSpawns[1].pos = { 3240.0f, 1080.0f };   // right lane
+                asteroidSpawns[2].pos = { 1920.0f, 1800.0f };   // bottom lane
             }
         }
 
@@ -90,6 +87,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             state = State::Dead;
             respawnTimer.Stop();
             respawnTimer.Start();
+        }
+
+        bool WaveCleared() const {
+            // if the JSON failed to load, there was never a wave to clear.
+            if (asteroidSpawns.empty()) return false;
+            return asteroids.empty();
+            // Later with spawners, return asteroids.empty() && spawner.IsFinished();
         }
 
         void DrawLives() const {
@@ -162,6 +166,16 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 level.AsteroidCollide(asteroid);
             }
 
+            Damage::ResolvePlayerShots(projectiles, asteroids, asteroidSpawns);
+
+            if (state == State::Playing && Damage::ShipHitByEnemy(ship, asteroids)) {
+                KillPlayer();
+            }
+
+            if (state == State::Playing && WaveCleared()) {
+                state = State::Victory;
+            }
+
             if (state == State::Dead) {
                 respawnTimer.Update(fixedDeltaTime);
                 if (respawnTimer.isFinished()) {
@@ -196,6 +210,16 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 				DrawRectangleLines(960, 850, 1920, 400, YELLOW);
 
                 DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
+
+            if (state == State::Victory) {
+                const char* msg = "VICTORY!";
+                const char* sub = "Press R to play again";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
                 DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
             }
 

@@ -45,6 +45,11 @@ void BaseEnemy::HandleEnemyMovement(float dt) {
     vel.y += accel * dt;
 }
 
+void BaseEnemy::Launch(Vector2 dir){
+	vel = { dir.x * maxSpeed, dir.y * maxSpeed };
+	isInit = true;
+}
+
 void BaseEnemy::FixedUpdate(float dt) {
 
     MoveDirInit();
