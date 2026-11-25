@@ -157,6 +157,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="game\include\core\DamageComponent.h" />
+    <ClInclude Include="game\include\core\InputHandler.h" />
     <ClInclude Include="game\include\entities\Asteroids.h" />
     <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />

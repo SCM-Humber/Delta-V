@@ -46,7 +46,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.Init(level.GetSpawn());
 
             spawner.AddSpawnPoint({ 2600, 800 });
-            spawner.AddWave({ {{"Large Asteroid", 6}}, 2.0f, 0.5f });
+            spawner.AddWave({ {{"Large Asteroid", 600}}, 2.0f, 0.5f });
             spawner.Start();
         }
 

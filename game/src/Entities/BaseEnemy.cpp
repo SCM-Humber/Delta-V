@@ -72,7 +72,7 @@ void BaseEnemy::FixedUpdate(float dt) {
 
 void BaseEnemy::Draw() const {
 
-    DrawCircleLinesV(pos, radius, color);
+    DrawCircleV(pos, radius, color);
 }
 
 void BaseEnemy::BounceBounds(Rectangle bounds) {
