@@ -4,7 +4,6 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
-#include "entities/Asteroids.h"
 #include "entities/ShipEnemy.h"
 #include "entities/Turret.h"
 #include <raylib.h>
@@ -17,7 +16,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     private:
         PlayerShip ship;
         ProjectileManager projectiles;
-        std::vector<Asteroids> asteroids;
         ShipEnemy chaserShip;
         Turret theShooter;
         Level level;
@@ -59,13 +57,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                    size_t count = std::min<size_t>(3, enemies.size());
 
                     //makes all 3 asteroids (first 3 items in json)
-                    asteroids = std::vector<Asteroids>(enemies.begin(), enemies.begin() + 3);
-
+       
                     chaserShip = enemies[3].get<ShipEnemy>();
 
                     theShooter = enemies[4].get<Turret>();
 
-                    std::cout << "Successfully loaded: " << asteroids.size() << " enemies\n";
                 }
 
                 file.close();
@@ -75,9 +71,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             }
 
             //Initial test positions
-            asteroids[0].pos = { 1000.0f, 1000.0f };
-            asteroids[1].pos = { 1000.0f, 500.0f };
-            asteroids[2].pos = { 1000.0f, 1400.0f };
             chaserShip.pos = { 2000.0f, 500.0f };
             theShooter.pos = { 2600.0f, 500.0f };
         }
@@ -123,10 +116,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
-            for (auto& asteroid : asteroids) {
-                asteroid.FixedUpdate(fixedDeltaTime);
-                level.AsteroidCollide(asteroid);
-            }
             chaserShip.FixedUpdate(fixedDeltaTime);
             chaserShip.ChasePlayer(ship);
             level.AsteroidCollide(chaserShip);
@@ -142,10 +131,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.Draw();
             projectiles.Draw();
             ship.Draw();
-
-            for (auto& asteroid : asteroids) {
-                asteroid.Draw();
-            }
 
             chaserShip.Draw();
 

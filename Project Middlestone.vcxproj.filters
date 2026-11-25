@@ -60,13 +60,10 @@
     <ClInclude Include="game\include\core\DamageComponent.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="game\include\entities\ShipEnemy.h">
+    <ClInclude Include="game\include\core\Spawner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="game\include\entities\Asteroids.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="game\include\entities\Turret.h">
+    <ClInclude Include="game\include\core\InputHandler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -122,13 +119,13 @@
     <ClCompile Include="game\scenes\SceneMarcosTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\Entities\ShipEnemy.cpp">
+    <ClCompile Include="game\scenes\SceneSpawnerTest.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\Entities\Asteroids.cpp">
+    <ClCompile Include="game\src\core\DamageComponent.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="game\src\Entities\Turret.cpp">
+    <ClCompile Include="game\src\core\Spawner.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -139,5 +136,8 @@
     <Image Include="game\assets\logo.png">
       <Filter>Resource Files</Filter>
     </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="game\json\gamecontrollerdb.txt" />
   </ItemGroup>
 </Project>
