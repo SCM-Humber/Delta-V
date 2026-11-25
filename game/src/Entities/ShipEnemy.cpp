@@ -4,7 +4,7 @@ void ShipEnemy::ChasePlayer(PlayerShip s) {
     //to look at the player (currently having a problem with it)
     float dx = s.GetPos().x - pos.x;
     float dy = s.GetPos().y - pos.y;
-    angle = atan2f(dy, dx) * RAD2DEG;
+    angle = atan2f(dy, dx);
 }
 
 void ShipEnemy::Draw() const {
