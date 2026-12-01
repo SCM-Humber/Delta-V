@@ -56,13 +56,7 @@ void BaseEnemy::Launch(Vector2 dir){
 	isInit = true;
 }
 
-void BaseEnemy::ChasePlayer(PlayerShip& player) {
-
-}
-
 void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
-
-    MoveDirInit();
 
     HandleEnemyMovement(dt);
 
@@ -81,73 +75,9 @@ void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& pro
     pos.y += vel.y * dt;
 }
 
-void BaseEnemy::TurretFixedUpdate(float dt, ProjectileManager& proj) {
-
-    fireCooldown -= dt;
-    if (fireQueued) {
-        if (fireCooldown <= 0.0f && proj.CountActive(Faction::Enemy) < maxShots) {
-            Vector2 facing = { sinf(angle), -cosf(angle) };
-            Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
-            proj.Spawn(tip, facing, bulletSpeed, Faction::Enemy);
-            fireCooldown = fireRate;
-        }
-    }
-}
-
 void BaseEnemy::Draw() const {
-
     //draws asteroids
-    if (name == "Large Asteroid") {
-        DrawCircleV(pos, radius, color);
-    }
-
-    if (name == "Medium Asteroid") {
-        DrawCircleV(pos, radius, color);
-    }
-
-    if (name == "Small Asteroid") {
-        DrawCircleV(pos, radius, color);
-    }
-
-    //draws ship enemy
-    if (name == "Chaser") {
-        auto xform = [&](Vector2 p) -> Vector2 {
-            float s = sinf(angle), c = cosf(angle);
-            return { pos.x + p.x * c - p.y * s,
-                     pos.y + p.x * s + p.y * c };
-            };
-
-        Vector2 nose = xform({ 0.0f, -radius });
-        Vector2 left = xform({ -radius * 0.7f, radius * 0.7f });
-        Vector2 right = xform({ radius * 0.7f, radius * 0.7f });
-        Vector2 notch = xform({ 0.0f, radius * 0.35f });
-
-        DrawLineEx(nose, left, 3.0f, color);
-        DrawLineEx(left, notch, 3.0f, color);
-        DrawLineEx(notch, right, 3.0f, color);
-        DrawLineEx(right, nose, 3.0f, color);
-
-        if (isThrusting) {
-            float flicker = 0.9f + 0.4f * GetRandomValue(0, 100) / 100.0f;
-            Vector2 flame = xform({ 0.0f, radius * flicker });
-            DrawLineEx(xform({ -radius * 0.25f, radius * 0.45f }), flame, 3.0f, ORANGE);
-            DrawLineEx(xform({ radius * 0.25f, radius * 0.45f }), flame, 3.0f, ORANGE);
-        }
-    }
-
-    //draws turret enemy
-    if (name == "Turret") {
-        Rectangle recBarrel = { pos.x, pos.y, barrelLength, barrelWidth };
-
-        //puts the barrel in center
-        Vector2 barrelOrign = { 0.0f, barrelWidth / 2.0f };
-
-        //draws barrel
-        DrawRectanglePro(recBarrel, barrelOrign, angle, RED);
-
-        DrawCircleV(pos, radius, color);
-        DrawCircleV(pos, radius / 5.0f, DARKGRAY);
-    }
+    DrawCircleV(pos, radius, color);
 }
 
 void BaseEnemy::BounceBounds(Rectangle bounds) {
