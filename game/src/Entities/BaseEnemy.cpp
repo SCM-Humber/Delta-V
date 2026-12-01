@@ -63,6 +63,7 @@ void BaseEnemy::ChasePlayer(PlayerShip s) {
 void BaseEnemy::FixedUpdate(float dt) {
 
     MoveDirInit();
+
     HandleEnemyMovement(dt);
 
     float damp = expf(-drag * dt);
@@ -96,7 +97,15 @@ void BaseEnemy::TurretFixedUpdate(float dt, ProjectileManager& proj) {
 void BaseEnemy::Draw() const {
 
     //draws asteroids
-    if (name == "Large Asteroid" || "Medium Asteroid" || "Small Asteroid") {
+    if (name == "Large Asteroid") {
+        DrawCircleV(pos, radius, color);
+    }
+
+    if (name == "Medium Asteroid") {
+        DrawCircleV(pos, radius, color);
+    }
+
+    if (name == "Small Asteroid") {
         DrawCircleV(pos, radius, color);
     }
 
