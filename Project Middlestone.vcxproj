@@ -158,6 +158,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   <ItemGroup>
     <ClInclude Include="game\include\core\DamageComponent.h" />
     <ClInclude Include="game\include\core\InputHandler.h" />
+    <ClInclude Include="game\include\entities\PlayerSession.h" />
     <ClInclude Include="game\include\entities\Asteroids.h" />
     <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
@@ -195,6 +196,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClCompile Include="game\src\core\Timer.cpp" />
     <ClCompile Include="game\src\Entities\Asteroids.cpp" />
     <ClCompile Include="game\src\entities\BaseEnemy.cpp" />
+    <ClCompile Include="game\src\Entities\PlayerSession.cpp" />
     <ClCompile Include="game\src\entities\PlayerShip.cpp" />
     <ClCompile Include="game\src\entities\ProjectileManager.cpp" />
     <ClCompile Include="game\src\Entities\ShipEnemy.cpp" />

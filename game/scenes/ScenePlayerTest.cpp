@@ -6,6 +6,7 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
+#include "entities/PlayerSession.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -14,11 +15,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
-        enum class State { Playing, Dead, GameOver, Victory };
+        enum class State { Playing, Victory };
 
         static constexpr int maxLives = 3;
 
-        PlayerShip ship;
         ProjectileManager projectiles;
         std::vector<BaseEnemy> asteroids;
         std::vector<BaseEnemy> asteroidSpawns; //TEMP. REPLACE WITH SPAWN MANAGER
@@ -26,10 +26,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         bool showInstructions = false;
 
         State state = State::Playing;
-        int lives = maxLives;
-        Timer respawnTimer{ 1.5f };
-        Vector2 deathPos = { 0, 0 };
-
+        PlayerSession player;
+       
         void BuildLevel() {
             level.Clear();
 
@@ -73,20 +71,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         // Puts everything back to its starting state. Does not touch lives.
         void ResetRound() {
             BuildLevel();                        
-            ship.Init(level.GetSpawn());
+            player.Spawn(level.GetSpawn());
             projectiles.Clear();
             asteroids = asteroidSpawns;          
             state = State::Playing;
-        }
-
-        void KillPlayer() {
-            if (state != State::Playing) return; // ignore if already dying
-            deathPos = ship.GetPos();
-            ship.Kill();
-            lives--;
-            state = State::Dead;
-            respawnTimer.Stop();
-            respawnTimer.Start();
         }
 
         bool WaveCleared() const {
@@ -96,21 +84,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Later with spawners, return asteroids.empty() && spawner.IsFinished();
         }
 
-        void DrawLives() const {
-            for (int i = 0; i < lives; ++i) {
-                float x = 3700.0f - i * 70.0f;
-                float y = 110.0f;
-                DrawTriangleLines({ x, y - 25 }, { x - 18, y + 18 }, { x + 18, y + 18 }, YELLOW);
-            }
-        }
-
     public:
         ThisScene() = default;
         ~ThisScene() override = default;
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
-            lives = maxLives;
+			player.NewGame(); //Lives reset to maxLives
             LoadEnemies();      // read the JSON once per scene load
             ResetRound();
         }
@@ -132,7 +112,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
-            ship.Update();
+            player.Update();
 
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
@@ -141,7 +121,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 sceneManager->ChangeScene("ScenePlayerTest");
             }
             if (IsKeyPressed(KEY_K)) {
-				KillPlayer();
+                player.Kill();
             }
         }
 
@@ -156,9 +136,14 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
-            ship.FixedUpdate(fixedDeltaTime, projectiles);
+
+            // Returns true on the tick the respawn delay ends and lives remain.
+            if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
+                ResetRound();
+            }
+
             projectiles.FixedUpdate(fixedDeltaTime, level);
-            if (ship.IsAlive()) level.Collide(ship);
+            if (player.IsAlive()) level.Collide(player.Ship());
 
             for (auto& asteroid : asteroids) {
                 asteroid.MoveDirInit();
@@ -168,20 +153,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             Damage::ResolvePlayerShots(projectiles, asteroids, asteroidSpawns);
 
-            if (state == State::Playing && Damage::ShipHitByEnemy(ship, asteroids)) {
-                KillPlayer();
+            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), asteroids)) {
+                player.Kill();
             }
 
-            if (state == State::Playing && WaveCleared()) {
+            // IsAlive() stops clearing the last asteroid mid-death from counting as a win.
+            if (state == State::Playing && player.IsAlive() && WaveCleared()) {
                 state = State::Victory;
-            }
-
-            if (state == State::Dead) {
-                respawnTimer.Update(fixedDeltaTime);
-                if (respawnTimer.isFinished()) {
-                    if (lives > 0) ResetRound();
-                    else state = State::GameOver;
-                }
             }
 
         }
@@ -192,26 +170,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             level.Draw();
             projectiles.Draw();
-            ship.Draw();
+            player.Draw();
             for (auto& asteroid : asteroids) asteroid.Draw();
 
-            DrawLives();
+            player.DrawHUD();
 
-            if (state == State::Dead) {
-                float t = respawnTimer.getProgress();
-                DrawCircleLinesV(deathPos, 20.0f + t * 160.0f, Fade(YELLOW, 1.0f - t));
-            }
-
-
-            if (state == State::GameOver) {
-                const char* msg = "GAME OVER";
-                const char* sub = "Press R to restart";
-				DrawRectangle(960, 850, 1920, 400, BLACK);
-				DrawRectangleLines(960, 850, 1920, 400, YELLOW);
-
-                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
-                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
-            }
 
             if (state == State::Victory) {
                 const char* msg = "VICTORY!";

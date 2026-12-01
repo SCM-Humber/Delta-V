@@ -75,6 +75,9 @@
     <ClInclude Include="game\include\core\InputHandler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\entities\PlayerSession.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -144,6 +147,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="game\src\core\Spawner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="game\src\Entities\PlayerSession.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
