@@ -151,7 +151,7 @@ void Spawner::FixedUpdate(float dt) {
 void Spawner::Draw() const {
     if (showMarker) {
         for (const SpawnPoint& sp : spawnPoints) {
-            DrawCircleLinesV(sp.pos, 6.0f, DARKGRAY);
+            DrawCircleLinesV(sp.pos, 20.0f, DARKGRAY);
         }
     }
     for (const auto& e : enemies) {
