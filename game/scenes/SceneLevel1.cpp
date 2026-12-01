@@ -148,7 +148,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.FixedUpdate(fixedDeltaTime, projectiles);
             projectiles.FixedUpdate(fixedDeltaTime, level);
             level.Collide(ship);
-            spawner.FixedUpdate(fixedDeltaTime);   // moves every enemy the spawner owns (don't also move them below)
+            spawner.FixedUpdate(fixedDeltaTime, ship, projectiles);   // moves every enemy the spawner owns (don't also move them below)
             for (auto& asteroid : spawner.Enemies()) {
                 level.AsteroidCollide(*asteroid);   // walls and level bounds
             }

@@ -4,8 +4,6 @@
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/BaseEnemy.h"
-#include "entities/ShipEnemy.h"
-#include "entities/Turret.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -15,9 +13,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     class ThisScene : public Scene {
     private:
         PlayerShip ship;
-        ProjectileManager projectiles;
-        ShipEnemy chaserShip;
-        Turret theShooter;
         Level level;
         bool showInstructions = true;
 
@@ -57,10 +52,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                    size_t count = std::min<size_t>(3, enemies.size());
 
                     //makes all 3 asteroids (first 3 items in json)
-       
-                    chaserShip = enemies[3].get<ShipEnemy>();
-
-                    theShooter = enemies[4].get<Turret>();
 
                 }
 
@@ -69,10 +60,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             else {
                 std::cerr << "Could not open enemies.json\n";
             }
-
-            //Initial test positions
-            chaserShip.pos = { 2000.0f, 500.0f };
-            theShooter.pos = { 2600.0f, 500.0f };
         }
 
         void Update(float deltaTime) override {
@@ -113,15 +100,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
-            ship.FixedUpdate(fixedDeltaTime, projectiles);
-            projectiles.FixedUpdate(fixedDeltaTime, level);
-            level.Collide(ship);
-            chaserShip.FixedUpdate(fixedDeltaTime);
-            chaserShip.ChasePlayer(ship);
-            level.AsteroidCollide(chaserShip);
-            theShooter.LookAtPlayer(ship);
-            theShooter.TurretFixedUpdate(fixedDeltaTime, projectiles);
-            level.AsteroidCollide(theShooter);
         }
 
         void Render() override {
@@ -129,12 +107,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-            projectiles.Draw();
             ship.Draw();
-
-            chaserShip.Draw();
-
-            theShooter.Draw();
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);

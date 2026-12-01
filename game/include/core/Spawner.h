@@ -43,7 +43,7 @@ public:
 	void Clear();   // removes every enemy this spawner owns
 
 	void Update(float dt);
-	void FixedUpdate(float dt);
+	void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
 	void Draw() const;
 
 	// vector containing enemies values and spawn point locations
