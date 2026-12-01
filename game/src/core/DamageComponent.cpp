@@ -32,14 +32,46 @@ namespace {
             out.push_back(child);
         }
     }
+
+    void SpawnFragments(const BaseEnemy& parent, const Projectile& shot,
+        std::vector<std::unique_ptr<BaseEnemy>>& out) {
+        if (parent.splitInto.empty()) return; // ships and small asteroids just die
+
+        // Direction pointing away from the impact point
+        Vector2 away = Vector2Subtract(parent.pos, shot.pos);
+        if (Vector2LengthSqr(away) < 0.0001f) away = shot.vel; // dead-center hit. avoids a divide by 0
+        away = Vector2Normalize(away);
+
+        const float splitAngle = 45.0f * DEG2RAD;
+        for (float side : { -1.0f, 1.0f }) { // runs once for -45 degrees and once for +45 degrees
+            Vector2 dir = Vector2Rotate(away, side * splitAngle);
+
+            std::unique_ptr<BaseEnemy> child = BaseEnemy::Create(parent.pos, parent.splitInto);
+            if (!child) return; // Create() already logged why (bad splitInto name or JSON path)
+
+            child->pos = Vector2Add(parent.pos, Vector2Scale(dir, child->radius * 1.5f));
+            child->Launch(dir);
+            out.push_back(std::move(child));
+        }
+    }
+}
+
+bool Damage::ShipHitByEnemy(const PlayerShip& ship, const std::vector<std::unique_ptr<BaseEnemy>>& enemies) {
+    if (!ship.IsAlive()) return false;
+    for (const std::unique_ptr<BaseEnemy>& e : enemies) {
+        if (e->health <= 0) continue;   // already shot this step and just waiting for the spawner to remove it
+        if (CheckCollisionCircles(ship.GetPos(), ship.GetRad(), e->pos, e->radius)) return true;
+    }
+    return false;
 }
 
 bool Damage::ShipHitByEnemy(const PlayerShip& ship, const std::vector<BaseEnemy>& enemies) {
-    if (!ship.IsAlive()) return false; 
+    if (!ship.IsAlive()) return false;
     for (const BaseEnemy& e : enemies)
         if (CheckCollisionCircles(ship.GetPos(), ship.GetRad(), e.pos, e.radius)) return true;
     return false;
 }
+
 
 void Damage::ResolvePlayerShots(ProjectileManager& projectiles,
     std::vector<BaseEnemy>& enemies,
@@ -60,4 +92,24 @@ void Damage::ResolvePlayerShots(ProjectileManager& projectiles,
     }
 
     enemies.insert(enemies.end(), born.begin(), born.end());
+}
+void Damage::ResolvePlayerShots(ProjectileManager& projectiles,
+    std::vector<std::unique_ptr<BaseEnemy>>& enemies) {
+    std::vector<std::unique_ptr<BaseEnemy>> born;   // fragments are added after the loop so we never grow 'enemies' mid-iteration
+
+    for (Projectile& p : projectiles.All()) {
+        if (!p.active || p.faction != Faction::Player) continue;
+
+        for (auto& enemy : enemies) {
+            if (enemy->health <= 0) continue;   // already hit earlier this step, just waiting to be removed
+            if (!CheckCollisionCircles(p.pos, p.radius, enemy->pos, enemy->radius)) continue;
+
+            p.active = false;
+            enemy->health = 0;                  // the Spawner removes it on its next Update()
+            SpawnFragments(*enemy, p, born);
+            break;                              // one bullet, one hit
+        }
+    }
+
+    enemies.insert(enemies.end(), std::make_move_iterator(born.begin()), std::make_move_iterator(born.end()));
 }

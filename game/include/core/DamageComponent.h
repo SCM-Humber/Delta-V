@@ -8,10 +8,13 @@
 namespace Damage {
     // True if any enemy overlaps the (living) ship.
     bool ShipHitByEnemy(const PlayerShip& ship, const std::vector<BaseEnemy>& enemies);
+    bool ShipHitByEnemy(const PlayerShip& ship, const std::vector<std::unique_ptr<BaseEnemy>>& enemies);
 
     // Player shots vs enemies. Hit enemies are removed from 'enemies', and anything with
     // a splitInto gets replaced by two fragments built from 'templates'.
     void ResolvePlayerShots(ProjectileManager& projectiles,
         std::vector<BaseEnemy>& enemies,
         const std::vector<BaseEnemy>& templates);
+    void ResolvePlayerShots(ProjectileManager& projectiles, 
+        std::vector<std::unique_ptr<BaseEnemy>>& enemies);
 }

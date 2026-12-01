@@ -1,10 +1,12 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/DamageComponent.h"   
 #include "level/Level.h"
 #include "entities/PlayerShip.h"
 #include "entities/ProjectileManager.h"
 #include "core/Spawner.h"
+#include "core/Timer.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -13,19 +15,24 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
+        enum class State { Playing, Dead, GameOver, Victory };
+
+        static constexpr int maxLives = 3;
+
         PlayerShip ship;
         Level level;
         ProjectileManager projectiles;
         bool showInstructions = true;
         Spawner spawner;
 
-    public:
-        ThisScene() = default;
-        ~ThisScene() override = default;
+        State state = State::Playing;
+        int lives = maxLives;
+        Timer respawnTimer{ 1.5f };
+        Vector2 deathPos = { 0, 0 };
 
-        void Init() override {
-            //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
+        void BuildLevel() {
             level.Clear();
+            spawner.Clear();
 
             // Outer border (x, y, width, height)
             level.SetBounds(40, 40, 3760, 2080);
@@ -37,8 +44,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.AddWall(2560, 130, 400, 300);
             level.AddWall(2400, 1600, 400, 300);
             level.AddWall(1040, 1760, 400, 300);
-
-            // Moving Wall
+            //                                    based on top left
+            // Moving Wall        x    y    w    h    toX   toY  speed
             level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
 
             // Where the player starts
@@ -46,8 +53,53 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             ship.Init(level.GetSpawn());
 
             spawner.AddSpawnPoint({ 2600, 800 });
-            spawner.AddWave({ {{"Large Asteroid", 600}}, 2.0f, 0.5f });
+            spawner.AddWave({
+                {{"Medium Asteroid", 2}, { "Small Asteroid", 3 }}, // groups { enemyName, amnt to spawn }
+                2.0f, // start delay
+                1.0f // spawnInterval
+                });
             spawner.Start();
+        }
+
+        void ResetRound() {
+            BuildLevel();
+            ship.Init(level.GetSpawn());
+            projectiles.Clear();
+            state = State::Playing;
+        }
+
+        bool WaveCleared() const {
+            // if the JSON failed to load, there was never a wave to clear.
+            if (spawner.IsFinished()) return false;
+            return spawner.IsFinished();
+            // Later with spawners, return asteroids.empty() && spawner.IsFinished();
+        }
+
+        void KillPlayer() {
+            if (state != State::Playing) return; // ignore if already dying
+            deathPos = ship.GetPos();
+            ship.Kill();
+            lives--;
+            state = State::Dead;
+            respawnTimer.Stop();
+            respawnTimer.Start();
+        }
+
+        void DrawLives() const {
+            for (int i = 0; i < lives; ++i) {
+                float x = 3700.0f - i * 70.0f;
+                float y = 110.0f;
+                DrawTriangleLines({ x, y - 25 }, { x - 18, y + 18 }, { x + 18, y + 18 }, YELLOW);
+            }
+        }
+
+    public:
+        ThisScene() = default;
+        ~ThisScene() override = default;
+
+        void Init() override {
+            //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
+            BuildLevel();
         }
 
         void Update(float deltaTime) override {
@@ -75,6 +127,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             if (IsKeyPressed(KEY_R)) {
                 sceneManager->ChangeScene("SceneLevel1");
             }
+            if (IsKeyPressed(KEY_K)) {
+                KillPlayer();
+            }
 
             spawner.Update(deltaTime);
         }
@@ -97,6 +152,23 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             for (auto& asteroid : spawner.Enemies()) {
                 level.AsteroidCollide(*asteroid);   // walls and level bounds
             }
+
+            Damage::ResolvePlayerShots(projectiles, spawner.Enemies());
+            if (Damage::ShipHitByEnemy(ship, spawner.Enemies())) {
+                KillPlayer();
+            }
+
+            if (state == State::Playing && spawner.IsFinished()) {
+                state = State::Victory;
+            }
+
+            if (state == State::Dead) {
+                respawnTimer.Update(fixedDeltaTime);
+                if (respawnTimer.isFinished()) {
+                    if (lives > 0) ResetRound();
+                    else state = State::GameOver;
+                }
+            }
         }
 
         void Render() override {
@@ -104,10 +176,36 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-
             spawner.Draw();
             projectiles.Draw();
             ship.Draw();
+
+            DrawLives();
+
+            if (state == State::Dead) {
+                float t = respawnTimer.getProgress();
+                DrawCircleLinesV(deathPos, 20.0f + t * 160.0f, Fade(YELLOW, 1.0f - t));
+            }
+
+            if (state == State::GameOver) {
+                const char* msg = "GAME OVER";
+                const char* sub = "Press R to restart";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
+
+            if (state == State::Victory) {
+                const char* msg = "VICTORY!";
+                const char* sub = "Press R to play again";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
