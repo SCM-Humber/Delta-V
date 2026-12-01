@@ -40,7 +40,7 @@ void BaseEnemy::MoveDirInit() {
     isInit = true;
 }
 
-void BaseEnemy::LookAtPlayer(PlayerShip player) {
+void BaseEnemy::LookAtPlayer(PlayerShip& player) {
     float dx = player.GetPos().x - pos.x;
     float dy = player.GetPos().y - pos.y;
     angle = atan2f(dy, dx) * RAD2DEG;
@@ -56,11 +56,11 @@ void BaseEnemy::Launch(Vector2 dir){
 	isInit = true;
 }
 
-void BaseEnemy::ChasePlayer(PlayerShip s) {
+void BaseEnemy::ChasePlayer(PlayerShip& player) {
 
 }
 
-void BaseEnemy::FixedUpdate(float dt) {
+void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
 
     MoveDirInit();
 

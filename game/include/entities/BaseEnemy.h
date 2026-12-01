@@ -38,12 +38,12 @@ struct BaseEnemy {
 	void MoveDirInit();
 
 	//for ship enemy and turret
-	void LookAtPlayer(PlayerShip s);
+	void LookAtPlayer(PlayerShip& player);
 
 	//chaser goes after the player
-	void ChasePlayer(PlayerShip s);
+	void ChasePlayer(PlayerShip& player);
 
-	void FixedUpdate(float dt);
+	void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
 
 	//fixed update for the turrets so they can shoot
 	//maybe a placeholder for now
