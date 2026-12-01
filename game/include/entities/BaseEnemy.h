@@ -32,6 +32,9 @@ struct BaseEnemy {
 
 	static std::unique_ptr<BaseEnemy> Create(Vector2 pos, std::string name);
 
+	static void CollidePair(BaseEnemy& a, BaseEnemy& b);
+	static void CollideEnemies(std::vector<BaseEnemy>& list);
+
 	void Launch(Vector2 dir);
 
 	virtual void MoveDirInit();

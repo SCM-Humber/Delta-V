@@ -3,7 +3,7 @@
 #include "core/DisplayManager.h"
 #include "core/Spawner.h"
 #include "level/Level.h"
-#include "entities/PlayerShip.h"
+#include "entities/PlayerSession.h"
 #include "entities/BaseEnemy.h"
 #include <raylib.h>
 #include <imgui.h>
@@ -16,6 +16,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         PlayerShip ship;
         ProjectileManager projectiles;
         std::vector<BaseEnemy> asteroids;
+        std::vector<BaseEnemy> asteroidSpawns;
         Level level;
         bool showInstructions = true;
 
