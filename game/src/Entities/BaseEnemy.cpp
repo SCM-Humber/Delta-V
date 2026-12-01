@@ -96,7 +96,7 @@ void BaseEnemy::TurretFixedUpdate(float dt, ProjectileManager& proj) {
 
 void BaseEnemy::Draw() const {
 
-    DrawCircleLinesV(pos, radius, color);
+    DrawCircleV(pos, radius, color);
 }
 
 void BaseEnemy::BounceBounds(Rectangle bounds) {
@@ -122,8 +122,8 @@ void BaseEnemy::BounceOff(Rectangle r) {
 
     if (distSq >= radius * radius) return;   // not touching
 
-    TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
-        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);
+    /*TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
+        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);*/
 
     Vector2 normal;   // direction pointing away from the wall
     float push;       // how far to move the enemy out
