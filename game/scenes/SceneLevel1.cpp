@@ -2,7 +2,7 @@
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
 #include "level/Level.h"
-#include "entities/PlayerShip.h"
+#include "entities/PlayerSession.h"
 #include "entities/ProjectileManager.h"
 #include "core/Spawner.h"
 #include <raylib.h>
@@ -13,18 +13,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
-        PlayerShip ship;
+        PlayerSession player;
         Level level;
         ProjectileManager projectiles;
         bool showInstructions = true;
         Spawner spawner;
 
-    public:
-        ThisScene() = default;
-        ~ThisScene() override = default;
-
-        void Init() override {
-            //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
+        void BuildLevel(){
             level.Clear();
 
             // Outer border (x, y, width, height)
@@ -43,11 +38,32 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // Where the player starts
             level.SetSpawn(1920, 400);
-            ship.Init(level.GetSpawn());
+        }
 
+        void SetupSpawner() {
+			spawner = Spawner(); //Fresh spawner so a reset restarts the wave
             spawner.AddSpawnPoint({ 2600, 800 });
             spawner.AddWave({ {{"Large Asteroid", 600}}, 2.0f, 0.5f });
             spawner.Start();
+        }
+
+        void ResetRound() {
+            BuildLevel();
+            SetupSpawner();
+            player.Spawn(level.GetSpawn());
+            projectiles.Clear();
+		}
+
+    public:
+        ThisScene() = default;
+        ~ThisScene() override = default;
+
+        void Init() override {
+            //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
+            
+            player.NewGame();   // lives back to max
+            ResetRound();
+            
         }
 
         void Update(float deltaTime) override {
@@ -67,7 +83,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
-            ship.Update();
+            player.Update();
 
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
@@ -90,12 +106,24 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
-            ship.FixedUpdate(fixedDeltaTime, projectiles);
+
+            if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
+                ResetRound();
+            }
+
             projectiles.FixedUpdate(fixedDeltaTime, level);
-            level.Collide(ship);
+
+            if (player.IsAlive()) level.Collide(player.Ship());
+
             spawner.FixedUpdate(fixedDeltaTime);   // moves every enemy the spawner owns (don't also move them below)
+
+            auto& enemies = spawner.Enemies(); //Enemies bounce off each other
+            for (size_t i = 0; i < enemies.size(); ++i)
+                for (size_t k = i + 1; k < enemies.size(); ++k)
+                    BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
+
             for (auto& asteroid : spawner.Enemies()) {
-                level.AsteroidCollide(*asteroid);   // walls and level bounds
+                level.AsteroidCollide(*asteroid);   // walls and level bounds collisions get final say
             }
         }
 
@@ -107,7 +135,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             spawner.Draw();
             projectiles.Draw();
-            ship.Draw();
+            player.Draw();
+			player.DrawHUD();
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
