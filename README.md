@@ -9,7 +9,8 @@ Contributions:
 
 **Jaiden Jun**
 * Built enemy spawner and wave logic.
-* Level design.
+* Curated sound effects.
+* Primary level designer.
 
 **Stephen Marshall**
 * Built core engine functionality and menu framework.
