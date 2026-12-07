@@ -1,5 +1,5 @@
 # Delta-V: Extraspatial Vector Ship
-## Formerly **Project Middlestone**
+### Formerly **Project Middlestone**
 
 ![Game Logo](game/assets/logo.png)
 
