@@ -1,9 +1,9 @@
-# Delta-V: Extraspatial Vector Ship
+# Delta V: Extraspatial Vector Ship
 ### Formerly **Project Middlestone**
 
 ![Game Logo](game/assets/logo.png)
 
-**Delta-V** is a top-down space shooter for Windows and MacOS inspired by retro vector-graphic games like Asteroids and Omega Race. It is built in C++ using RayLib.
+**Delta V** is a top-down space shooter for Windows and MacOS inspired by retro vector-graphic games like Asteroids and Omega Race. It is built in C++ using RayLib.
 
 Contributions:
 
