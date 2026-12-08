@@ -3,6 +3,8 @@
 
 struct ShipEnemy : public BaseEnemy {
 
+	static std::unique_ptr<ShipEnemy> Create(Vector2 pos, std::string name);
+
 	//chaser goes after the player
 	void ChasePlayer(PlayerShip& player);
 
