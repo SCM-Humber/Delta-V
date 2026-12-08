@@ -1,30 +1,101 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/DamageComponent.h"   
+#include "level/Level.h"
+#include "entities/PlayerSession.h"
+#include "entities/ProjectileManager.h"
+#include "core/Spawner.h"
+#include "core/Timer.h"
 #include <raylib.h>
 #include <imgui.h>
+#include <iostream>
 
 namespace { // Wrap the class in an anonymous namespace so we can re-use a generic class name and avoid errors.
 
     class ThisScene : public Scene {
     private:
-        Vector2 playerPos = { 0.0, 0.0 };
-        float playerSpeed = 600.0f;
-        Color playerColor = RED;
+        PlayerSession player;
+        Level level;
+        ProjectileManager projectiles;
+        bool showInstructions = true;
+        Spawner spawner;
+        enum class State { Playing, Dead, GameOver, Victory };
+        static constexpr int maxLives = 3;
 
-        bool showInstructions = false;
+        void BuildLevel() {
+            level.Clear();
+            spawner.Clear();
 
+            const float W = 3840.0f, H = 2160.0f;
+            const float border = 40.0f;
+            level.SetBounds(border, border, W - border * 2, H - border * 2);
+
+            level.SetSpawn(1920, 400);
+            player.Spawn(level.GetSpawn());
+
+            // Walls
+            level.AddWall(1620, 880, 400, 300);
+            level.AddWall(430, 620, 400, 300);
+            level.AddWall(940, 1200, 400, 300);
+            level.AddWall(2560, 130, 400, 300);
+            level.AddWall(2400, 1600, 400, 300);
+            level.AddWall(1040, 1760, 400, 300);
+
+            //                                    based on top left
+            // Moving Wall        x    y    w    h    toX   toY  speed
+            level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
+        }
+
+        void SetupSpawner() {
+            spawner = Spawner(); //Fresh spawner so a reset restarts the wave
+            spawner.AddSpawnPoint({ 2600, 800 });
+            spawner.AddWave({
+                {{"Large Asteroid", 2}, { "Medium Asteroid", 3 }}, // groups { enemyName, amnt to spawn }
+                2.0f, // start delay
+                0.5f // spawnInterval
+                });
+            spawner.AddWave({
+                {{"Large Asteroid", 4}, { "Medium Asteroid", 5 }}, // groups { enemyName, amnt to spawn }
+                2.0f, // start delay
+                0.5f // spawnInterval
+                });
+            spawner.Start();
+        }
+
+        void ResetRound() {
+            BuildLevel();
+            SetupSpawner();
+            player.Spawn(level.GetSpawn());
+            projectiles.Clear();
+            state = State::Playing;
+        }
+
+        bool WaveCleared() const {
+            // if the JSON failed to load, there was never a wave to clear.
+            if (spawner.IsFinished()) return false;
+            return spawner.IsFinished();
+            // Later with spawners, return asteroids.empty() && spawner.IsFinished();
+        }
+
+        void DrawLives() const {
+            for (int i = 0; i < maxLives; ++i) {
+                float x = 3700.0f - i * 70.0f;
+                float y = 110.0f;
+                DrawTriangleLines({ x, y - 25 }, { x - 18, y + 18 }, { x + 18, y + 18 }, YELLOW);
+            }
+        }
     public:
-        ThisScene() = default;
-        ~ThisScene() override = default;
+        State state = State::Playing;
+        int lives = maxLives;
+        Timer respawnTimer{ 1.5f };
+        Vector2 deathPos = { 0, 0 };
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
-
-            playerPos = { 3840.0f / 2.0f, 2160.0f / 2.0f };
-            playerSpeed = 800.0f; // Pixels per second
-            playerColor = RED;
-            showInstructions = true;
+            player.NewGame(); //Lives reset to maxLives
+            BuildLevel();
+            SetupSpawner();
         }
 
         void Update(float deltaTime) override {
@@ -39,54 +110,117 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     // Otherwise just multiply val by deltaTime.
                     return val * deltaTime;
                 }
-            };
+                };
 
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
+            player.Update();
+
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
             }
+            if (IsKeyPressed(KEY_R)) {
+                sceneManager->ChangeScene("SceneEngineTest");
+            }
+            if (IsKeyPressed(KEY_K)) {
+                player.Kill();
+            }
+
+            spawner.Update(deltaTime);
         }
+
 
         void FixedUpdate(float fixedDeltaTime) override {
             // Lambda, same as above, but this time using fixedDeltaTime. Lets us use dt(5.0f) instead of 5.0f * fixedDeltaTime.
             auto dt = [fixedDeltaTime](auto val) {
                 if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
                 else { return val * fixedDeltaTime; }
-            };
+                };
 
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
-            // Continuous movement using fixed time step prevents clipping through walls
-            // if the framerate suddenly drops to 10 FPS.
-            if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))    playerPos.y -= dt(playerSpeed);
-            if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))  playerPos.y += dt(playerSpeed);
-            if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  playerPos.x -= dt(playerSpeed);
-            if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) playerPos.x += dt(playerSpeed);
+            level.FixedUpdate(fixedDeltaTime);
 
-            // Basic bounds checking against our virtual resolution
-            if (playerPos.x < 100) playerPos.x = 100;
-            if (playerPos.x > 3840 - 100) playerPos.x = 3840 - 100;
-            if (playerPos.y < 100) playerPos.y = 100;
-            if (playerPos.y > 2160 - 100) playerPos.y = 2160 - 100;
+            if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
+                ResetRound();
+            }
+
+            projectiles.FixedUpdate(fixedDeltaTime, level);
+            if (player.IsAlive()) level.Collide(player.Ship());
+
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);   // moves every enemy the spawner owns (don't also move them below)
+
+            auto& enemies = spawner.Enemies(); //Enemies bounce off each other
+            for (size_t i = 0; i < enemies.size(); ++i)
+                for (size_t k = i + 1; k < enemies.size(); ++k)
+                    BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
+
+            for (auto& asteroid : spawner.Enemies()) {
+                level.AsteroidCollide(*asteroid);   // walls and level bounds
+            }
+
+            Damage::ResolvePlayerShots(projectiles, spawner.Enemies());
+            if (Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies())) {
+                player.Kill();
+            }
+
+            if (state == State::Playing && spawner.IsFinished()) {
+                state = State::Victory;
+            }
+
+            if (state == State::Dead) {
+                respawnTimer.Update(fixedDeltaTime);
+                if (respawnTimer.isFinished()) {
+                    if (maxLives > 0) ResetRound();
+                    else state = State::GameOver;
+                }
+            }
         }
+
 
         void Render() override {
             //// GRAPHICS/RENDERING CODE GOES HERE. ////
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
-            // Draw the background
-            DrawRectangleV({ 0, 0 }, { 3840, 2160 }, DARKGRAY);
+            level.Draw();
+            spawner.Draw();
+            projectiles.Draw();
+            player.Draw();
 
-            // Draw the player
-            DrawRectangleV({ playerPos.x - 100, playerPos.y - 100 }, { 200, 200 }, playerColor);
+            DrawLives();
+
+            if (state == State::Dead) {
+                float t = respawnTimer.getProgress();
+                DrawCircleLinesV(deathPos, 20.0f + t * 160.0f, Fade(YELLOW, 1.0f - t));
+            }
+
+            if (state == State::GameOver) {
+                const char* msg = "GAME OVER";
+                const char* sub = "Press R to restart";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
+
+            if (state == State::Victory) {
+                const char* msg = "VICTORY!";
+                const char* sub = "Press R to play again";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
 
             if (showInstructions) {
-                // These coordinates are relative to the virtual space
-                DrawText("Use WASD to move", 100, 100, 80, LIGHTGRAY);
-                DrawText("Press H to hide these instructions", 100, 200, 80, LIGHTGRAY);
+                DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
+                DrawText("Left Shift to Rotate Faster", 50, 100, 40, LIGHTGRAY);
+                DrawText("Press R to restart", 50, 150, 40, LIGHTGRAY);
+                DrawText("Press H to hide these instructions", 50, 200, 40, LIGHTGRAY);
             }
         }
 
@@ -95,30 +229,12 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// THIS CAN BE GRAPHICS DRAWN TO THE SCREEN NORMALLY, OR IMGUI PANELS. ////
             //// NOTE THAT ANYTHING IN HERE WILL NOT APPEAR IN RELEASE BUILDS OF THE GAME. ////
 
-            // Create a debug panel specific to this scene
-            ImGui::Begin("Test Scene Debug");
-
-            // Display some read-only data
-            ImGui::Text("Player X: %.1f", playerPos.x);
-            ImGui::Text("Player Y: %.1f", playerPos.y);
-
+#ifndef NDEBUG
+            ImGui::Begin("Player Scene Debug");
             ImGui::Separator();
-
-            // Create interactive sliders that directly modify scene variables
-            ImGui::SliderFloat("Speed", &playerSpeed, 100.0f, 1600.0f);
-
-            // ImGui colors are 0.0f to 1.0f floats, Raylib uses 0 to 255 bytes.
-            // We convert them to allow ImGui's color picker to alter the Raylib Color.
-            float col[3] = { playerColor.r / 255.0f, playerColor.g / 255.0f, playerColor.b / 255.0f };
-            if (ImGui::ColorEdit3("Player Color", col)) {
-                playerColor.r = (unsigned char)(col[0] * 255.0f);
-                playerColor.g = (unsigned char)(col[1] * 255.0f);
-                playerColor.b = (unsigned char)(col[2] * 255.0f);
-            }
-
             ImGui::Checkbox("Show Instructions", &showInstructions);
-
             ImGui::End();
+#endif
         }
 
         void Unload() override {
