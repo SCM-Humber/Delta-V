@@ -25,10 +25,10 @@ set(SOURCES
     game/src/core/SoundManager.cpp
     game/src/entities/BaseEnemy.cpp
     game/src/entities/PlayerShip.cpp
+    game/src/entities/PlayerSession.cpp
     game/src/entities/ProjectileManager.cpp
-    game/src/entities/Asteroids.cpp
     game/src/entities/ShipEnemy.cpp
-    game/src/entities/Turret.cpp
+    game/src/entities/TurretEnemy.cpp
     game/src/level/Level.cpp
     vendor/rlImGui/rlImGui.cpp
     # List scenes here

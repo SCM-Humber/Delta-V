@@ -161,6 +161,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClInclude Include="game\include\entities\PlayerSession.h" />
     <ClInclude Include="game\include\entities\BaseEnemy.h" />
     <ClInclude Include="game\include\core\DisplayManager.h" />
+    <ClInclude Include="game\include\core\SoundManager.h" />
     <ClInclude Include="game\include\core\Engine.h" />
     <ClInclude Include="game\include\core\Menu.h" />
     <ClInclude Include="game\include\core\Scene.h" />
@@ -188,6 +189,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClCompile Include="game\scenes\SceneTemplate.cpp" />
     <ClCompile Include="game\src\core\DamageComponent.cpp" />
     <ClCompile Include="game\src\core\DisplayManager.cpp" />
+    <ClCompile Include="game\src\core\SoundManager.cpp" />
     <ClCompile Include="game\src\core\Engine.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)vendor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

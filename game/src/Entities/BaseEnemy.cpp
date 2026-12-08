@@ -143,3 +143,43 @@ void BaseEnemy::BounceOff(Rectangle r) {
         vel.y += normal.y * j;
     }
 }
+
+void BaseEnemy::CollidePair(BaseEnemy& a, BaseEnemy& b){
+    Vector2 d = Vector2Subtract(b.pos, a.pos);
+    float distSq = d.x * d.x + d.y * d.y;
+    float minDist = a.radius + b.radius;
+    if (distSq >= minDist * minDist) return;  // not touching
+
+    float dist = sqrtf(distSq);
+    Vector2 n = (dist > 0.0001f) ? Vector2{ d.x / dist, d.y / dist }
+    : Vector2{ 1.0f, 0.0f };   // exactly stacked: pick any axis
+
+    // Mass proportional to area, so big rocks shove small ones around
+    float massA = a.radius * a.radius;
+    float massB = b.radius * b.radius;
+
+    // Push them apart so they stop overlapping (lighter one moves more)
+    float overlap = minDist - dist;
+    float total = massA + massB;
+    a.pos = Vector2Subtract(a.pos, Vector2Scale(n, overlap * (massB / total)));
+    b.pos = Vector2Add(b.pos, Vector2Scale(n, overlap * (massA / total)));
+
+    // speed along the collision normal
+    Vector2 rel = Vector2Subtract(a.vel, b.vel);
+    float vn = rel.x * n.x + rel.y * n.y;
+    if (vn <= 0.0f) return; // already separating
+
+    float e = fminf(a.bounceStrength, b.bounceStrength);
+    float impulse = (1.0f + e) * vn / (1.0f / massA + 1.0f / massB);
+
+    a.vel = Vector2Subtract(a.vel, Vector2Scale(n, impulse / massA));
+    b.vel = Vector2Add(b.vel, Vector2Scale(n, impulse / massB));
+}
+
+void BaseEnemy::CollideEnemies(std::vector<BaseEnemy>& list) {
+    for (size_t i = 0; i < list.size(); ++i) {
+        for (size_t k = i + 1; k < list.size(); ++k) {
+            CollidePair(list[i], list[k]);
+        }
+    }
+}
