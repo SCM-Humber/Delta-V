@@ -1,10 +1,12 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/DamageComponent.h"   
 #include "level/Level.h"
 #include "entities/PlayerSession.h"
 #include "entities/ProjectileManager.h"
 #include "core/Spawner.h"
+#include "core/Timer.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -18,12 +20,19 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         ProjectileManager projectiles;
         bool showInstructions = true;
         Spawner spawner;
+        enum class State { Playing, Dead, GameOver, Victory };
+        static constexpr int maxLives = 3;
 
         void BuildLevel() {
             level.Clear();
+            spawner.Clear();
 
-            // Outer border (x, y, width, height)
-            level.SetBounds(40, 40, 3760, 2080);
+            const float W = 3840.0f, H = 2160.0f;
+            const float border = 40.0f;
+            level.SetBounds(border, border, W - border * 2, H - border * 2);
+
+            level.SetSpawn(1920, 400);
+            player.Spawn(level.GetSpawn());
 
             // Walls
             level.AddWall(1620, 880, 400, 300);
@@ -33,17 +42,25 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.AddWall(2400, 1600, 400, 300);
             level.AddWall(1040, 1760, 400, 300);
 
-            // Moving Wall
+            //                                    based on top left
+            // Moving Wall        x    y    w    h    toX   toY  speed
             level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
-
-            // Where the player starts
-            level.SetSpawn(1920, 400);
         }
 
         void SetupSpawner() {
             spawner = Spawner(); //Fresh spawner so a reset restarts the wave
             spawner.AddSpawnPoint({ 2600, 800 });
-            spawner.AddWave({ {{"Large Asteroid", 6000}}, 2.0f, 0.1f });
+            spawner.AddSpawnPoint({ 900, 600 });
+            spawner.AddWave({
+                {{"Large Asteroid", 2}, { "Medium Asteroid", 3 }}, // groups { enemyName, amnt to spawn }
+                2.0f, // start delay
+                0.5f // spawnInterval
+                });
+            spawner.AddWave({
+                {{"Large Asteroid", 4}, { "Medium Asteroid", 5 }}, // groups { enemyName, amnt to spawn }
+                2.0f, // start delay
+                0.5f // spawnInterval
+                });
             spawner.Start();
         }
 
@@ -52,18 +69,34 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             SetupSpawner();
             player.Spawn(level.GetSpawn());
             projectiles.Clear();
+            state = State::Playing;
         }
 
+        bool WaveCleared() const {
+            // if the JSON failed to load, there was never a wave to clear.
+            if (spawner.IsFinished()) return false;
+            return spawner.IsFinished();
+            // Later with spawners, return asteroids.empty() && spawner.IsFinished();
+        }
+
+        void DrawLives() const {
+            for (int i = 0; i < maxLives; ++i) {
+                float x = 3700.0f - i * 70.0f;
+                float y = 110.0f;
+                DrawTriangleLines({ x, y - 25 }, { x - 18, y + 18 }, { x + 18, y + 18 }, YELLOW);
+            }
+        }
     public:
-        ThisScene() = default;
-        ~ThisScene() override = default;
+        State state = State::Playing;
+        int lives = maxLives;
+        Timer respawnTimer{ 1.5f };
+        Vector2 deathPos = { 0, 0 };
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
-
-            player.NewGame();   // lives back to max
-            ResetRound();
-
+            player.NewGame(); //Lives reset to maxLives
+            BuildLevel();
+            SetupSpawner();
         }
 
         void Update(float deltaTime) override {
@@ -89,11 +122,15 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 showInstructions = !showInstructions;
             }
             if (IsKeyPressed(KEY_R)) {
-                sceneManager->ChangeScene("SceneLevel1");
+                sceneManager->ChangeScene("SceneEngineTest");
+            }
+            if (IsKeyPressed(KEY_K)) {
+                player.Kill();
             }
 
             spawner.Update(deltaTime);
         }
+
 
         void FixedUpdate(float fixedDeltaTime) override {
             // Lambda, same as above, but this time using fixedDeltaTime. Lets us use dt(5.0f) instead of 5.0f * fixedDeltaTime.
@@ -112,7 +149,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             }
 
             projectiles.FixedUpdate(fixedDeltaTime, level);
-
             if (player.IsAlive()) level.Collide(player.Ship());
 
             spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);   // moves every enemy the spawner owns (don't also move them below)
@@ -123,20 +159,63 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
 
             for (auto& asteroid : spawner.Enemies()) {
-                level.AsteroidCollide(*asteroid);   // walls and level bounds collisions get final say
+                level.AsteroidCollide(*asteroid);   // walls and level bounds
+            }
+
+            Damage::ResolvePlayerShots(projectiles, spawner.Enemies());
+            if (Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies())) {
+                player.Kill();
+            }
+
+            if (state == State::Playing && spawner.IsFinished()) {
+                state = State::Victory;
+            }
+
+            if (state == State::Dead) {
+                respawnTimer.Update(fixedDeltaTime);
+                if (respawnTimer.isFinished()) {
+                    if (maxLives > 0) ResetRound();
+                    else state = State::GameOver;
+                }
             }
         }
+
 
         void Render() override {
             //// GRAPHICS/RENDERING CODE GOES HERE. ////
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-
             spawner.Draw();
             projectiles.Draw();
             player.Draw();
+
             player.DrawHUD();
+
+            if (state == State::Dead) {
+                float t = respawnTimer.getProgress();
+                DrawCircleLinesV(deathPos, 20.0f + t * 160.0f, Fade(YELLOW, 1.0f - t));
+            }
+
+            if (state == State::GameOver) {
+                const char* msg = "GAME OVER";
+                const char* sub = "Press R to restart";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
+
+            if (state == State::Victory) {
+                const char* msg = "VICTORY!";
+                const char* sub = "Press R to play again";
+                DrawRectangle(960, 850, 1920, 400, BLACK);
+                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
+
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
@@ -144,9 +223,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 DrawText("Press R to restart", 50, 150, 40, LIGHTGRAY);
                 DrawText("Press H to hide these instructions", 50, 200, 40, LIGHTGRAY);
             }
-
-            DrawText(TextFormat("FPS: %d", GetFPS()), 3600, 50, 40, RED);
-            DrawText(TextFormat("Num: %d", spawner.numEnemies()), 3600, 100, 40, RED);
         }
 
         void DrawDebugUI() override {
