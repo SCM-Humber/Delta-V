@@ -56,13 +56,7 @@ void BaseEnemy::Launch(Vector2 dir){
 	isInit = true;
 }
 
-void BaseEnemy::ChasePlayer(PlayerShip& player) {
-
-}
-
 void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
-
-    MoveDirInit();
 
     HandleEnemyMovement(dt);
 
@@ -81,21 +75,8 @@ void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& pro
     pos.y += vel.y * dt;
 }
 
-void BaseEnemy::TurretFixedUpdate(float dt, ProjectileManager& proj) {
-
-    fireCooldown -= dt;
-    if (fireQueued) {
-        if (fireCooldown <= 0.0f && proj.CountActive(Faction::Enemy) < maxShots) {
-            Vector2 facing = { sinf(angle), -cosf(angle) };
-            Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
-            proj.Spawn(tip, facing, bulletSpeed, Faction::Enemy);
-            fireCooldown = fireRate;
-        }
-    }
-}
-
 void BaseEnemy::Draw() const {
-
+    //draws asteroids
     DrawCircleV(pos, radius, color);
 }
 
@@ -122,8 +103,8 @@ void BaseEnemy::BounceOff(Rectangle r) {
 
     if (distSq >= radius * radius) return;   // not touching
 
-    /*TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
-        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);*/
+    TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
+        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);
 
     Vector2 normal;   // direction pointing away from the wall
     float push;       // how far to move the enemy out
@@ -160,45 +141,5 @@ void BaseEnemy::BounceOff(Rectangle r) {
         float j = -(1.0f + bounceStrength) * vn;
         vel.x += normal.x * j;
         vel.y += normal.y * j;
-    }
-}
-
-void BaseEnemy::CollidePair(BaseEnemy& a, BaseEnemy& b){
-    Vector2 d = Vector2Subtract(b.pos, a.pos);
-    float distSq = d.x * d.x + d.y * d.y;
-    float minDist = a.radius + b.radius;
-    if (distSq >= minDist * minDist) return;  // not touching
-
-    float dist = sqrtf(distSq);
-    Vector2 n = (dist > 0.0001f) ? Vector2{ d.x / dist, d.y / dist }
-    : Vector2{ 1.0f, 0.0f };   // exactly stacked: pick any axis
-
-    // Mass proportional to area, so big rocks shove small ones around
-    float massA = a.radius * a.radius;
-    float massB = b.radius * b.radius;
-
-    // Push them apart so they stop overlapping (lighter one moves more)
-    float overlap = minDist - dist;
-    float total = massA + massB;
-    a.pos = Vector2Subtract(a.pos, Vector2Scale(n, overlap * (massB / total)));
-    b.pos = Vector2Add(b.pos, Vector2Scale(n, overlap * (massA / total)));
-
-    // speed along the collision normal
-    Vector2 rel = Vector2Subtract(a.vel, b.vel);
-    float vn = rel.x * n.x + rel.y * n.y;
-    if (vn <= 0.0f) return; // already separating
-
-    float e = fminf(a.bounceStrength, b.bounceStrength);
-    float impulse = (1.0f + e) * vn / (1.0f / massA + 1.0f / massB);
-
-    a.vel = Vector2Subtract(a.vel, Vector2Scale(n, impulse / massA));
-    b.vel = Vector2Add(b.vel, Vector2Scale(n, impulse / massB));
-}
-
-void BaseEnemy::CollideEnemies(std::vector<BaseEnemy>& list) {
-    for (size_t i = 0; i < list.size(); ++i) {
-        for (size_t k = i + 1; k < list.size(); ++k) {
-            CollidePair(list[i], list[k]);
-        }
     }
 }

@@ -170,11 +170,15 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClInclude Include="game\include\entities\PlayerShip.h" />
     <ClInclude Include="game\include\entities\Projectile.h" />
     <ClInclude Include="game\include\entities\ProjectileManager.h" />
+    <ClInclude Include="game\include\entities\ShipEnemy.h" />
+    <ClInclude Include="game\include\entities\TurretEnemy.h" />
     <ClInclude Include="game\include\level\Level.h" />
     <ClInclude Include="game\include\core\Spawner.h" />
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="game\src\Entities\ShipEnemy.cpp" />
+    <ClCompile Include="game\src\Entities\TurretEnemy.cpp" />
     <ClCompile Include="game\scenes\SceneEngineTest.cpp" />
     <ClCompile Include="game\scenes\SceneLevel1.cpp" />
     <ClCompile Include="game\scenes\SceneMainMenu.cpp" />

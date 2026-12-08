@@ -43,37 +43,15 @@ struct BaseEnemy {
 	//for ship enemy and turret
 	void LookAtPlayer(PlayerShip& player);
 
-	//chaser goes after the player
-	void ChasePlayer(PlayerShip& player);
+	virtual void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
 
-	void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
-
-	//fixed update for the turrets so they can shoot
-	//maybe a placeholder for now
-	//maybe add to the normal FixedUpdate method
-	void TurretFixedUpdate(float dt, ProjectileManager& proj);
-
-	void Draw() const;
+	virtual void Draw() const;
 
 	void BounceBounds(Rectangle bounds);
 	void BounceOff(Rectangle wall);
 
 private:
-	virtual void HandleEnemyMovement(float dt);
-
-	//for ship enemy acceleration
-	bool isThrusting;
-
-	//to draw the turret's barrel
-	float barrelLength = 200.0f;
-	float barrelWidth = 100.0f;
-
-	//for turret shooting at the player
-	bool fireQueued = true;
-	float fireCooldown = 0.0f;
-	float fireRate = 3.0f; //shoot every set amount of seconds
-	float bulletSpeed = 1000.0f;
-	static const int maxShots = 5;
+	void HandleEnemyMovement(float dt);
 };
 
 inline void to_json(nlohmann::json& j, const Vector2& v) {
