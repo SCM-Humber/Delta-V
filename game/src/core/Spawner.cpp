@@ -117,7 +117,14 @@ void Spawner::Update(float dt) {
 }
 
 void Spawner::SpawnOne(const std::string& enemyName) {
-    auto enemy = BaseEnemy::Create(PickSpawnPos(), enemyName);
+    unique_ptr<BaseEnemy> enemy;
+    if (enemyName == "Chaser") {
+        enemy = ShipEnemy::Create(PickSpawnPos(), enemyName);
+    } else if (enemyName == "Turret") {
+        enemy = TurretEnemy::Create(PickSpawnPos(), enemyName);
+    } else {
+        enemy = BaseEnemy::Create(PickSpawnPos(), enemyName);
+    }
     if (!enemy) {
         // skip so the wave still progresses
         TraceLog(LOG_WARNING, "Spawner: could not create enemy '%s' (check the name and path of Enemies.json), skipping it", enemyName.c_str());
