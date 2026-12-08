@@ -89,7 +89,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 showInstructions = !showInstructions;
             }
             if (IsKeyPressed(KEY_R)) {
-                sceneManager->ChangeScene("SceneLevel1");
+                sceneManager->ChangeScene("SceneEngineTest");
             }
 
             spawner.Update(deltaTime);
