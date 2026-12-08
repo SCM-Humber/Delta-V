@@ -50,6 +50,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         void SetupSpawner() {
             spawner = Spawner(); //Fresh spawner so a reset restarts the wave
             spawner.AddSpawnPoint({ 2600, 800 });
+            spawner.AddSpawnPoint({ 900, 600 });
             spawner.AddWave({
                 {{"Large Asteroid", 2}, { "Medium Asteroid", 3 }}, // groups { enemyName, amnt to spawn }
                 2.0f, // start delay
@@ -189,7 +190,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.Draw();
             player.Draw();
 
-            DrawLives();
+            player.DrawHUD();
 
             if (state == State::Dead) {
                 float t = respawnTimer.getProgress();

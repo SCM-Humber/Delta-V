@@ -215,6 +215,15 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   <ItemGroup>
     <Text Include="game\json\gamecontrollerdb.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <Media Include="game\assets\snd\EntityDie.mp3" />
+    <Media Include="game\assets\snd\EntityShoot.mp3" />
+    <Media Include="game\assets\snd\EntityThrust.mp3" />
+    <Media Include="game\assets\snd\Error.mp3" />
+    <Media Include="game\assets\snd\MenuDeselect.mp3" />
+    <Media Include="game\assets\snd\MenuMove.mp3" />
+    <Media Include="game\assets\snd\MenuSelect.mp3" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
