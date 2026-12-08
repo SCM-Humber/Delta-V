@@ -1,6 +1,6 @@
 #include "entities/ShipEnemy.h"
 
-void ShipEnemy::ChasePlayer(PlayerShip s) {
+void ShipEnemy::ChasePlayer(PlayerShip &s) {
     //to look at the player (currently having a problem with it)
     float dx = s.GetPos().x - pos.x;
     float dy = s.GetPos().y - pos.y;

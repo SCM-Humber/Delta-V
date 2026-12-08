@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include "core/InputHandler.h"
 #include "entities/ProjectileManager.h"
+#include <core/SoundManager.h>
 
 class PlayerShip {
 public:
@@ -54,4 +55,6 @@ private:
 	bool thrusting = false;
 
 	InputHandler input;
+
+	SoundManager sounds;
 };

@@ -7,7 +7,7 @@ struct Turret : public BaseEnemy {
 
 	bool operator==(const Turret&) const {};
 
-	void LookAtPlayer(PlayerShip s);
+	void LookAtPlayer(PlayerShip &s);
 
 	void TurretFixedUpdate(float dt, ProjectileManager& proj);
 

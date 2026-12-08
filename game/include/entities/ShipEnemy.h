@@ -6,7 +6,7 @@ struct ShipEnemy : public BaseEnemy {
 
 	bool operator==(const ShipEnemy&) const { };
 
-	void ChasePlayer(PlayerShip s);
+	void ChasePlayer(PlayerShip &s);
 
 	virtual void Draw() const override;
 

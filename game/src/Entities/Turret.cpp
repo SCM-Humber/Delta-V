@@ -1,6 +1,6 @@
 #include "entities/Turret.h"
 
-void Turret::LookAtPlayer(PlayerShip s) {
+void Turret::LookAtPlayer(PlayerShip &s) {
 	float dx = s.GetPos().x - pos.x;
 	float dy = s.GetPos().y - pos.y;
 	angle = atan2f(dy, dx) * RAD2DEG;
