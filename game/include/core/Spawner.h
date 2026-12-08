@@ -1,5 +1,7 @@
 #pragma once
 #include <entities/BaseEnemy.h>
+#include <entities/ShipEnemy.h>
+#include <entities/TurretEnemy.h>
 #include <raylib.h>
 #include <raymath.h>
 #include <memory>
