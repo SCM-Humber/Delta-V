@@ -2,12 +2,12 @@
 
 class Timer {
 private:
-	float lifetime;
-	float duration;
+	float lifetime = 0.0f;
+	float duration = 0.0f;
 	bool isRunning = false;
 public:
 	Timer() = default;
-	Timer(float d) : duration(d), lifetime(d) {};
+	explicit Timer(const float d) : lifetime(d), duration(d) {};
 
 	void Start();
 	void Pause();

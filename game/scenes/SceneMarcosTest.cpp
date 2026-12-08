@@ -2,8 +2,9 @@
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
 #include "level/Level.h"
-#include "entities/PlayerShip.h"
-#include "entities/BaseEnemy.h"
+#include "entities/PlayerSession.h"
+#include "entities/ProjectileManager.h"
+#include "core/Spawner.h"
 #include <raylib.h>
 #include <imgui.h>
 #include <iostream>
@@ -12,9 +13,46 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
-        PlayerShip ship;
+        PlayerSession player;
         Level level;
+        ProjectileManager projectiles;
         bool showInstructions = true;
+        Spawner spawner;
+
+        void BuildLevel() {
+            level.Clear();
+
+            // Outer border (x, y, width, height)
+            level.SetBounds(40, 40, 3760, 2080);
+
+            // Walls
+            level.AddWall(1620, 880, 400, 300);
+            level.AddWall(430, 620, 400, 300);
+            level.AddWall(940, 1200, 400, 300);
+            level.AddWall(2560, 130, 400, 300);
+            level.AddWall(2400, 1600, 400, 300);
+            level.AddWall(1040, 1760, 400, 300);
+
+            // Moving Wall
+            level.AddMovingWall(3200, 340, 200, 450, 3200, 1490, 200);
+
+            // Where the player starts
+            level.SetSpawn(1920, 400);
+        }
+
+        void SetupSpawner() {
+            spawner = Spawner(); //Fresh spawner so a reset restarts the wave
+            spawner.AddSpawnPoint({ 2600, 800 });
+            spawner.AddWave({ {{"Large Asteroid", 6}}, 2.0f, 0.1f });
+            spawner.Start();
+        }
+
+        void ResetRound() {
+            BuildLevel();
+            SetupSpawner();
+            player.Spawn(level.GetSpawn());
+            projectiles.Clear();
+        }
 
     public:
         ThisScene() = default;
@@ -22,44 +60,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
-            level.Clear();
 
-            // Outer border (x, y, width, height)
-            level.SetBounds(40, 40, 3760, 2080);
+            player.NewGame();   // lives back to max
+            ResetRound();
 
-            // Walls
-            level.AddWall(1620, 880, 600, 400);   // center block
-            level.AddWall(600, 600, 600, 120);   // upper-left bar
-            level.AddWall(2640, 1440, 600, 120);   // lower-right bar
-
-            // Where the player starts
-            level.SetSpawn(1920, 400);
-            ship.Init(level.GetSpawn());
-
-            // Load from JSON file
-            std::ifstream file("game/json/Enemies.json");
-
-            if (file.is_open()) {
-                json j;
-                file >> j;
-
-                //Check if the "Enemies" array exists and has at least one element
-                if (j.contains("Enemies") && j["Enemies"].is_array() && !j["Enemies"].empty()) {
-                    //makes an iterator 
-                    const auto& enemies = j["Enemies"];
-
-                    //Safely determine the limit (3, or fewer if the array is smaller)
-                   size_t count = std::min<size_t>(3, enemies.size());
-
-                    //makes all 3 asteroids (first 3 items in json)
-
-                }
-
-                file.close();
-            }
-            else {
-                std::cerr << "Could not open enemies.json\n";
-            }
         }
 
         void Update(float deltaTime) override {
@@ -79,14 +83,16 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// REGULAR GAME LOGIC UPDATES GO HERE. ////
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
-            ship.Update();
+            player.Update();
 
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
             }
             if (IsKeyPressed(KEY_R)) {
-                sceneManager->ChangeScene("ScenePlayerTest");
+                sceneManager->ChangeScene("SceneLevel1");
             }
+
+            spawner.Update(deltaTime);
         }
 
         void FixedUpdate(float fixedDeltaTime) override {
@@ -100,6 +106,25 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
+
+            if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
+                ResetRound();
+            }
+
+            projectiles.FixedUpdate(fixedDeltaTime, level);
+
+            if (player.IsAlive()) level.Collide(player.Ship());
+
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);   // moves every enemy the spawner owns (don't also move them below)
+
+            auto& enemies = spawner.Enemies(); //Enemies bounce off each other
+            for (size_t i = 0; i < enemies.size(); ++i)
+                for (size_t k = i + 1; k < enemies.size(); ++k)
+                    BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
+
+            for (auto& asteroid : spawner.Enemies()) {
+                level.AsteroidCollide(*asteroid);   // walls and level bounds collisions get final say
+            }
         }
 
         void Render() override {
@@ -107,13 +132,21 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-            ship.Draw();
+
+            spawner.Draw();
+            projectiles.Draw();
+            player.Draw();
+            player.DrawHUD();
 
             if (showInstructions) {
                 DrawText("A/D to rotate, W to thrust", 50, 50, 40, LIGHTGRAY);
-                DrawText("Press R to restart", 50, 100, 40, LIGHTGRAY);
-                DrawText("Press H to hide these instructions", 50, 150, 40, LIGHTGRAY);
+                DrawText("Left Shift to Rotate Faster", 50, 100, 40, LIGHTGRAY);
+                DrawText("Press R to restart", 50, 150, 40, LIGHTGRAY);
+                DrawText("Press H to hide these instructions", 50, 200, 40, LIGHTGRAY);
             }
+
+            DrawText(TextFormat("FPS: %d", GetFPS()), 3600, 50, 40, RED);
+            DrawText(TextFormat("Num: %d", spawner.numEnemies()), 3600, 100, 40, RED);
         }
 
         void DrawDebugUI() override {
@@ -142,4 +175,5 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
     // Add to that doing all of the header declaration in the .cpp file, and we have a single-file solution for adding
     // new scenes that doesn't require anything more than copying SceneTemplate.cpp and renaming it.
     REGISTER_SCENE;
+
 }

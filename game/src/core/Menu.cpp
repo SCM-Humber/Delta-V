@@ -1,6 +1,11 @@
 #include <core/Menu.h>
 #include <raylib.h>
 
+void Menu::Init() {
+    sounds.addSounds({SoundManager::Sounds::MenuMove, SoundManager::Sounds::MenuSelect});
+    sounds.loadSounds();
+}
+
 void Menu::AddMenuItem(MenuItem item) {
     MenuItems.push_back(std::move(item));
 
@@ -26,15 +31,18 @@ void Menu::MoveUp() {
     { selectedIndex = static_cast<int>(MenuItems.size()) - 1; }
     else
     { selectedIndex--; }
+    sounds.playSound(SoundManager::Sounds::MenuMove);
 }
 void Menu::MoveDown() {
     if (selectedIndex == static_cast<int>(MenuItems.size()) - 1)
     { selectedIndex = 0; }
     else
     { selectedIndex++; }
+    sounds.playSound(SoundManager::Sounds::MenuMove);
 }
 void Menu::Select() {
     MenuItems[selectedIndex].action();
+    sounds.playSound(SoundManager::Sounds::MenuSelect);
 }
 
 void Menu::Update(double deltaTime) {

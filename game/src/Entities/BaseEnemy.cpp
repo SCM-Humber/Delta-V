@@ -56,13 +56,7 @@ void BaseEnemy::Launch(Vector2 dir){
 	isInit = true;
 }
 
-void BaseEnemy::ChasePlayer(PlayerShip& player) {
-
-}
-
 void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
-
-    MoveDirInit();
 
     HandleEnemyMovement(dt);
 
@@ -81,21 +75,8 @@ void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& pro
     pos.y += vel.y * dt;
 }
 
-void BaseEnemy::TurretFixedUpdate(float dt, ProjectileManager& proj) {
-
-    fireCooldown -= dt;
-    if (fireQueued) {
-        if (fireCooldown <= 0.0f && proj.CountActive(Faction::Enemy) < maxShots) {
-            Vector2 facing = { sinf(angle), -cosf(angle) };
-            Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
-            proj.Spawn(tip, facing, bulletSpeed, Faction::Enemy);
-            fireCooldown = fireRate;
-        }
-    }
-}
-
 void BaseEnemy::Draw() const {
-
+    //draws asteroids
     DrawCircleV(pos, radius, color);
 }
 
@@ -122,8 +103,8 @@ void BaseEnemy::BounceOff(Rectangle r) {
 
     if (distSq >= radius * radius) return;   // not touching
 
-    /*TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
-        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq);*/
+    /* TraceLog(LOG_INFO, "BounceOff pos(%.1f,%.1f) r=%.1f rect(%.1f,%.1f,%.1f,%.1f) distSq=%.2f",
+        pos.x, pos.y, radius, r.x, r.y, r.width, r.height, distSq); */
 
     Vector2 normal;   // direction pointing away from the wall
     float push;       // how far to move the enemy out
