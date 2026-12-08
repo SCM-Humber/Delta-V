@@ -27,7 +27,12 @@ void PlayerShip::Kill() {
 }
 
 void PlayerShip::Update() {
-    if (!alive) return;
+    if (!alive) {
+        if (sounds.isPlaying(SoundManager::Sounds::EntityThrust)) {
+            sounds.stopSound(SoundManager::Sounds::EntityThrust);
+        }
+        return;
+    }
     if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
     if (thrusting) {
         if (!sounds.isPlaying(SoundManager::Sounds::EntityThrust)) {

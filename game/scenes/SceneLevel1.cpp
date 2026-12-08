@@ -74,7 +74,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             BuildLevel();
             player.Spawn(level.GetSpawn());
             projectiles.Clear();
-            asteroids = asteroidSpawns;
+            //asteroids = asteroidSpawns;
             state = State::Playing;
         }
 
@@ -122,7 +122,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 showInstructions = !showInstructions;
             }
             if (IsKeyPressed(KEY_R)) {
-                sceneManager->ChangeScene("ScenePlayerTest");
+                sceneManager->ChangeScene("SceneLevel1");
             }
             if (IsKeyPressed(KEY_K)) {
                 player.Kill();
