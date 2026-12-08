@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <functional>
+#include <core/SoundManager.h>
 
 using namespace std;
 
@@ -31,10 +32,14 @@ private:
 
     int selectedIndex = 0;
 
+    SoundManager sounds;
+
 public:
     Menu() = default;
     // Menu(int x, int y, int w, int h, anchor a) : posX(x), posY(y), width(w), height(h), baseHeight(h), anchorPos(a) {}
     Menu(int x, int y, int h, int f) : posX(x), posY(y), height(h), baseHeight(h), fontSize(f) {}
+
+    void Init();
 
     void AddMenuItem(MenuItem item);
 

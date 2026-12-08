@@ -22,6 +22,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
         void Init() override {
             //// ANYTHING THAT NEEDS TO BE LOADED OR INITIALIZED AT SCENE START GOES HERE. ////
+            mainMenu.Init();
+
             mainMenu.AddMenuItem({
                 .label = "Start Game",
                 .action = [this]() {

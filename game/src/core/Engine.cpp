@@ -9,6 +9,7 @@ bool Engine::Initialize() {
     // a problem I'll consider fixing it to make it dynamic. I'd rather not though.
     // NOTE: Trying this whole GitHub version numbering thing. May remove later.
     display.Initialize(3840, 2160, TextFormat("Delta V - Extraspatial Vector Ship"));
+    InitAudioDevice();
 
     // Setup ImGui
     rlImGuiSetup(true);
@@ -79,4 +80,5 @@ void Engine::Shutdown() {
     scenes.Unload();
     rlImGuiShutdown();
     display.Shutdown();
+    CloseAudioDevice();
 }

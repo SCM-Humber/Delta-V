@@ -9,6 +9,13 @@ void PlayerShip::Init(Vector2 startPos) {
 	alive = true;
 	fireQueued = false;
 	fireCooldown = 0.0f;
+
+    sounds.addSounds({
+        SoundManager::Sounds::EntityThrust,
+        SoundManager::Sounds::EntityShoot,
+        SoundManager::Sounds::EntityDie
+    });
+    sounds.loadSounds();
 }
 
 void PlayerShip::Kill() {
@@ -16,11 +23,19 @@ void PlayerShip::Kill() {
     thrusting = false;
     vel = { 0.0f, 0.0f };
     fireQueued = false;
+    sounds.playSound(SoundManager::Sounds::EntityDie);
 }
 
 void PlayerShip::Update() {
     if (!alive) return;
     if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
+    if (thrusting) {
+        if (!sounds.isPlaying(SoundManager::Sounds::EntityThrust)) {
+            sounds.playSound(SoundManager::Sounds::EntityThrust);
+        }
+    } else {
+        sounds.stopSound(SoundManager::Sounds::EntityThrust);
+    }
 }
 
 void PlayerShip::HandleInput(float dt) {
@@ -110,6 +125,7 @@ void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
             Vector2 facing = { sinf(angle), -cosf(angle) };
             Vector2 tip = { pos.x + facing.x * radius, pos.y + facing.y * radius };
             proj.Spawn(tip, facing, bulletSpeed, Faction::Player);
+            sounds.playSound(SoundManager::Sounds::EntityShoot);
             fireCooldown = fireRate;
         }
     }
