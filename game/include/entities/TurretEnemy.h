@@ -4,6 +4,8 @@
 
 struct TurretEnemy : public BaseEnemy {
 
+	static std::unique_ptr<TurretEnemy> Create(Vector2 pos, std::string name);
+
 	//fixed update for the turrets so they can shoot
 	virtual void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) override;
 

@@ -1,5 +1,30 @@
 #include "entities/TurretEnemy.h"
 
+std::unique_ptr<TurretEnemy> TurretEnemy::Create(Vector2 pos, std::string name) {
+    std::ifstream file("game/json/Enemies.json"); // Adjust path to match your working directory
+    if (!file.is_open()) {
+        TraceLog(LOG_ERROR, "TurretEnemy::Create: Could not open Enemies.json");
+        return nullptr;
+    }
+
+    json data;
+    file >> data;
+
+    for (const auto& entry : data.at("Enemies")) {
+        if (entry.at("name").get<std::string>() == name) {
+            auto enemy = std::make_unique<TurretEnemy>();
+            entry.get_to(*enemy);
+            enemy->pos = pos;
+            enemy->MoveDirInit();
+            return enemy;
+        }
+    }
+
+    //TraceLog(LOG_ERROR, "TurreEnemy::Create: Enemy named %d not found in JSON", name);
+    return nullptr;
+}
+
+
 void TurretEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
 
     LookAtPlayer(player);
