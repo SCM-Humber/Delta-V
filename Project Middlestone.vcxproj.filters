@@ -84,6 +84,9 @@
     <ClInclude Include="game\include\entities\TurretEnemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="game\include\core\Ease.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\src\core\DisplayManager.cpp">
@@ -167,6 +170,9 @@
     <ClCompile Include="game\src\core\SoundManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="game\scenes\SceneLevel2.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="game\json\Enemies.json" />
@@ -178,14 +184,5 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="game\json\gamecontrollerdb.txt" />
-  </ItemGroup>
-  <ItemGroup>
-    <Media Include="game\assets\snd\MenuSelect.mp3" />
-    <Media Include="game\assets\snd\MenuMove.mp3" />
-    <Media Include="game\assets\snd\MenuDeselect.mp3" />
-    <Media Include="game\assets\snd\Error.mp3" />
-    <Media Include="game\assets\snd\EntityThrust.mp3" />
-    <Media Include="game\assets\snd\EntityShoot.mp3" />
-    <Media Include="game\assets\snd\EntityDie.mp3" />
   </ItemGroup>
 </Project>

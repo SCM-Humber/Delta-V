@@ -151,7 +151,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             if (player.IsAlive()) level.Collide(player.Ship());
 
-            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);   // moves every enemy the spawner owns (don't also move them below)
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);  // moves every enemy the spawner owns (don't also move them below)
 
             auto& enemies = spawner.Enemies(); //Enemies bounce off each other
             for (size_t i = 0; i < enemies.size(); ++i)

@@ -133,11 +133,21 @@ void Spawner::SpawnOne(const std::string& enemyName) {
     enemies.push_back(std::move(enemy));
 }
 
-Vector2 Spawner::PickSpawnPos() const {
+// Leavin this intact in case we want to re-implement random spawning later
+// For now it's not being used.
+Vector2 Spawner::RandomSpawnPos() const {
     size_t index;
     // get a random spawnpoint to spawn enemy
     index = static_cast<size_t>(GetRandomValue(0, static_cast<int>(spawnPoints.size()) - 1));
     const SpawnPoint& sp = spawnPoints[index];
+    return sp.pos;
+}
+
+Vector2 Spawner::PickSpawnPos() {
+    const SpawnPoint& sp = spawnPoints[spawnPosIndex];
+    if (spawnPosIndex >= spawnPoints.size() - 1)
+    { spawnPosIndex = 0; }
+    else { ++spawnPosIndex; }
     return sp.pos;
 }
 

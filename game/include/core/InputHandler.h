@@ -87,4 +87,32 @@ public:
         MenuDown    = { {KEY_DOWN, KEY_S},
                          {GAMEPAD_BUTTON_LEFT_FACE_DOWN} };
     }
+
+    bool AnyKey() { // "Any key? Where's the 'any' key?"
+        // 1. Keyboard
+        if (GetKeyPressed() != KEY_NULL) {
+            return true;
+        }
+
+        // 2. Mouse buttons (Left through Back)
+        for (int btn = MOUSE_BUTTON_LEFT; btn <= MOUSE_BUTTON_BACK; ++btn) {
+            if (IsMouseButtonPressed(btn)) {
+                return true;
+            }
+        }
+
+        // 3. Gamepads (up to 4 connected controllers)
+        constexpr int maxGamepads = 4;
+        for (int pad = 0; pad < maxGamepads; ++pad) {
+            if (!IsGamepadAvailable(pad)) continue;
+
+            for (int btn = GAMEPAD_BUTTON_LEFT_FACE_UP; btn <= GAMEPAD_BUTTON_RIGHT_THUMB; ++btn) {
+                if (IsGamepadButtonPressed(pad, btn)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 };

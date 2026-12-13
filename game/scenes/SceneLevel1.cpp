@@ -21,17 +21,17 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         static constexpr int maxLives = 3;
 
         ProjectileManager projectiles;
-        std::vector<BaseEnemy> asteroids;
-        std::vector<BaseEnemy> asteroidSpawns; //TEMP. REPLACE WITH SPAWN MANAGER
+        //std::vector<BaseEnemy> enemies;
         Level level;
         bool showInstructions = false;
 
         State state = State::Playing;
         PlayerSession player;
 
-        Spawner asteroidSpawner;
-        Spawner turretSpawner;
-        Spawner shipSpawner;
+        // Set spawners 
+        Spawner spawner;
+        //Spawner turretSpawner;
+        //Spawner shipSpawner;
 
         void BuildLevel() {
             level.Clear();
@@ -48,25 +48,14 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         }
 
         void LoadEnemies() {
-            asteroidSpawner = Spawner(); //Fresh spawner so a reset restarts the wave
-            turretSpawner = Spawner(); //Fresh spawner so a reset restarts the wave
-            shipSpawner = Spawner(); //Fresh spawner so a reset restarts the wave
-            asteroidSpawner.AddSpawnPoint({ 200, 200 });
-            asteroidSpawner.AddSpawnPoint({ 3640, 200 });
-            asteroidSpawner.AddSpawnPoint({ 200, 1960 });
-            asteroidSpawner.AddSpawnPoint({ 3640, 1960 });
-            turretSpawner.AddSpawnPoint({ 100, 100 });
-            turretSpawner.AddSpawnPoint({ 3740, 100 });
-            turretSpawner.AddSpawnPoint({ 100, 2060 });
-            turretSpawner.AddSpawnPoint({ 3740, 2060 });
-            shipSpawner.AddSpawnPoint({ 1280, 2010 });
-            shipSpawner.AddSpawnPoint({ 2560, 2010 });
-            asteroidSpawner.AddWave({ {{"Large Asteroid", 4}}, 0.0f, 0.1f });
-            turretSpawner.AddWave({ {{"Turret", 4}}, 0.0f, 0.1f });
-            shipSpawner.AddWave({ {{"Chaser", 2}}, 0.0f, 0.1f });
-            asteroidSpawner.Start();
-            turretSpawner.Start();
-            shipSpawner.Start();
+            spawner = Spawner(); //Fresh spawner so a reset restarts the wave
+            spawner.AddSpawnPoint({ 200, 200 });
+            spawner.AddSpawnPoint({ 3640, 200 });
+            spawner.AddSpawnPoint({ 200, 1960 });
+            spawner.AddSpawnPoint({ 3640, 1960 });
+            spawner.AddWave({ {{"Turret", 4}}, 0.0f, 0.1f });
+            spawner.AddWave({ {{"Chaser", 4}}, 0.0f, 0.1f });
+            spawner.Start();
         }
 
         // Puts everything back to its starting state. Does not touch lives.
@@ -79,10 +68,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         }
 
         bool WaveCleared() const {
-            // if the JSON failed to load, there was never a wave to clear.
-            if (asteroidSpawns.empty()) return false;
-            return asteroids.empty();
-            // Later with spawners, return asteroids.empty() && spawner.IsFinished();
+            
         }
 
     public:
@@ -114,9 +100,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
             player.Update();
-            asteroidSpawner.Update(deltaTime);
-            turretSpawner.Update(deltaTime);
-            shipSpawner.Update(deltaTime);
+            spawner.Update(deltaTime);
 
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
@@ -134,62 +118,38 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             auto dt = [fixedDeltaTime](auto val) {
                 if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
                 else { return val * fixedDeltaTime; }
-                };
+            };
 
             //// PHYSICS AND COLLISIONS GO HERE. ////
             //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
-
-            // Returns true on the tick the respawn delay ends and lives remain.
             if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
                 ResetRound();
             }
-
             projectiles.FixedUpdate(fixedDeltaTime, level);
             if (player.IsAlive()) level.Collide(player.Ship());
 
-			for (auto& asteroid : asteroids) { //Move asteroids first
-                asteroid.MoveDirInit();
-                asteroid.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
-            }
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
 
-			//BaseEnemy::CollideEnemies(asteroids); //Check for asteroid-asteroid collisions
+            auto& enemies = spawner.Enemies(); //Enemies bounce off each other
+            for (size_t i = 0; i < enemies.size(); ++i)
+                for (size_t k = i + 1; k < enemies.size(); ++k)
+                    BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
 
-            asteroidSpawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);   // moves every enemy the spawner owns (don't also move them below)
-            turretSpawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
-            shipSpawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
-
-            auto& asteroids = asteroidSpawner.Enemies(); //Enemies bounce off each other
-            for (size_t i = 0; i < asteroids.size(); ++i)
-                for (size_t k = i + 1; k < asteroids.size(); ++k)
-                    BaseEnemy::CollidePair(*asteroids[i], *asteroids[k]);
-
-            for (auto& asteroid : asteroidSpawner.Enemies()) {
+            for (auto& asteroid : spawner.Enemies()) {
                 level.AsteroidCollide(*asteroid);   // walls and level bounds collisions get final say
             }
 
-            for (auto& turret : turretSpawner.Enemies()) {
-                level.AsteroidCollide(*turret);   // walls and level bounds collisions get final say
-            }
+            Damage::ResolvePlayerShots(projectiles, spawner.Enemies());
 
-            for (auto& ship : shipSpawner.Enemies()) {
-                level.AsteroidCollide(*ship);   // walls and level bounds collisions get final say
-            }
-
-            //for (auto& asteroid : asteroids) level.AsteroidCollide(asteroid); //Wall collisions checked last
-
-            //Damage::ResolvePlayerShots(projectiles, asteroids, asteroidSpawns);
-
-            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), asteroids)) {
-                player.Kill();
-            }
-
-            // IsAlive() stops clearing the last asteroid mid-death from counting as a win.
-            if (state == State::Playing && player.IsAlive() && WaveCleared()) {
+            if (state == State::Playing && player.IsAlive() && spawner.IsFinished()) {
                 state = State::Victory;
             }
-
+            
+            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies())) {
+                player.Kill();
+            }
         }
 
         void Render() override {
@@ -200,9 +160,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.Draw();
             player.Draw();
             //for (auto& asteroid : asteroids) asteroid.Draw();
-            asteroidSpawner.Draw();
-            turretSpawner.Draw();
-            shipSpawner.Draw();
+            spawner.Draw();
+            /*turretSpawner.Draw();
+            shipSpawner.Draw();*/
 
             player.DrawHUD();
 
