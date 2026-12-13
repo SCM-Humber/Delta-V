@@ -51,7 +51,7 @@ void PlayerSession::DrawHUD() {
     }
     if (state == State::GameOver) {
         const char* msg = "GAME OVER";
-        const char* sub = "Press R to restart";
+        const char* sub = "Press any key to restart";
         DrawRectangle(960, 850, 1920, 400, BLACK);
         DrawRectangleLines(960, 850, 1920, 400, YELLOW);
         DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, RED);

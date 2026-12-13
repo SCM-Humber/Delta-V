@@ -22,7 +22,10 @@ public:
 	Vector2 GetVel() const { return vel; }
 	float   GetRad() const { return radius; }
 
-	//Bounce off the inside of level bounds
+	void SetPos(Vector2 _pos) { pos = _pos; }
+	void SetMaxShots(int s) { maxShots = s; }
+
+	// ounce off the inside of level bounds
 	void BounceBounds(Rectangle bounds);
 
 	// Bounce off the outside of a box (used for obstacles)
@@ -48,7 +51,7 @@ private:
 	float fireCooldown = 0.0f;
 	float fireRate = 0.0f;        // seconds between shots
 	float bulletSpeed = 1000.0f;
-	static const int maxShots = 5;
+	int maxShots = 5;
 
 	float angle = 0.0f;   // radians, 0 = facing up
 	float radius = 30.0f;

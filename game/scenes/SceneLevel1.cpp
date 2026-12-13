@@ -118,7 +118,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             auto dt = [fixedDeltaTime](auto val) {
                 if constexpr (std::is_same_v<decltype(val), Vector2>) { return Vector2{ val.x * fixedDeltaTime, val.y * fixedDeltaTime }; }
                 else { return val * fixedDeltaTime; }
-                };
+            };
+
+            //// PHYSICS AND COLLISIONS GO HERE. ////
+            //// ANY OTHER FRAMERATE-SENSITIVE LOGIC SHOULD GO HERE TOO. IF IN DOUBT, PUT IT IN UPDATE INSTEAD. ////
 
             level.FixedUpdate(fixedDeltaTime);
             if (player.FixedUpdate(fixedDeltaTime, projectiles)) {
@@ -127,7 +130,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             if (player.IsAlive()) level.Collide(player.Ship());
 
-            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship());
 
             auto& enemies = spawner.Enemies(); //Enemies bounce off each other
             for (size_t i = 0; i < enemies.size(); ++i)

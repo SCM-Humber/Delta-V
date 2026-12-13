@@ -147,7 +147,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
 			for (auto& asteroid : asteroids) { //Move asteroids first
                 asteroid.MoveDirInit();
-                asteroid.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
+                asteroid.FixedUpdate(fixedDeltaTime, player.Ship());
             }
 
 			BaseEnemy::CollideEnemies(asteroids); //Check for asteroid-asteroid collisions

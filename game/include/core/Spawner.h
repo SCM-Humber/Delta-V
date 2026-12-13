@@ -45,7 +45,7 @@ public:
 	void Clear();   // removes every enemy this spawner owns
 
 	void Update(float dt);
-	void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
+	void FixedUpdate(float dt, PlayerShip& player);
 	void Draw() const;
 
 	// vector containing enemies values and spawn point locations
@@ -82,7 +82,7 @@ private:
 	std::vector<std::string> spawnQueue;
 	size_t nextToSpawn = 0;
 
-	size_t spawnPosIndex;
+	size_t spawnPosIndex = 0;
 
 	State state = State::Idle;
 	int currentWave = 0;

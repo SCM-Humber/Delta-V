@@ -108,7 +108,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             level.Collide(ship);
             for (auto& asteroid : asteroids) {
                 asteroid.MoveDirInit();
-                asteroid.FixedUpdate(fixedDeltaTime, ship, projectiles);
+                asteroid.FixedUpdate(fixedDeltaTime, ship);
                 level.AsteroidCollide(asteroid);
             }
 

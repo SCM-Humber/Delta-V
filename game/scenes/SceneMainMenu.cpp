@@ -34,7 +34,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             mainMenu.AddMenuItem({
                 .label = "Options",
                 .action = [this]() {
-                    sceneManager->ChangeScene("SceneEngineTest");
+                    sceneManager->ChangeScene("SceneLevel2");
                 }
             });
 

@@ -44,6 +44,7 @@ struct BaseEnemy {
 	void LookAtPlayer(PlayerShip& player);
 
 	virtual void FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj);
+	virtual void FixedUpdate(float dt, PlayerShip& player);
 
 	virtual void Draw() const;
 

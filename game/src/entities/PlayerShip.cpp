@@ -9,6 +9,7 @@ void PlayerShip::Init(Vector2 startPos) {
 	alive = true;
 	fireQueued = false;
 	fireCooldown = 0.0f;
+    maxShots = 5;
 
     sounds.addSounds({
         SoundManager::Sounds::EntityThrust,
@@ -33,7 +34,7 @@ void PlayerShip::Update() {
         }
         return;
     }
-    if (IsKeyPressed(KEY_SPACE)) fireQueued = true;
+    if (input.FireWeapon.Pressed()) fireQueued = true;
     if (thrusting) {
         if (!sounds.isPlaying(SoundManager::Sounds::EntityThrust)) {
             sounds.playSound(SoundManager::Sounds::EntityThrust);
@@ -45,13 +46,13 @@ void PlayerShip::Update() {
 
 void PlayerShip::HandleInput(float dt) {
 
-    if (IsKeyDown(KEY_LEFT_SHIFT)) turnSpeed = 8.0f;
+    if (input.QuickTurn.Held()) turnSpeed = 8.0f;
     else turnSpeed = 4.0f;
 
-    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  angle -= turnSpeed * dt;
-    if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) angle += turnSpeed * dt;
+    if (input.TurnLeft.Held())  angle -= turnSpeed * dt;
+    if (input.TurnRight.Held()) angle += turnSpeed * dt;
 
-    thrusting = IsKeyDown(KEY_W) || IsKeyDown(KEY_UP);
+    thrusting = input.Accelerate.Held();
     if (thrusting) {
         Vector2 facing = { sinf(angle), -cosf(angle) };
         vel.x += facing.x * thrustAccel * dt;
