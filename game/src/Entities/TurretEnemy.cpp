@@ -32,7 +32,7 @@ void TurretEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& p
     fireCooldown -= dt;
     if (fireQueued) {
         if (fireCooldown <= 0.0f && proj.CountActive(Faction::Enemy) < maxShots) {
-            Vector2 facing = { sinf(angle), -cosf(angle) };
+            Vector2 facing = {cosf(angle * DEG2RAD), sinf(angle * DEG2RAD) };
             Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
             proj.Spawn(tip, facing, bulletSpeed, Faction::Enemy);
             fireCooldown = fireRate;
