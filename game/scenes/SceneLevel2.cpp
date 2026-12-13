@@ -289,9 +289,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
 
             // Enemy movement & enemy-to-player collision
-            asteroid.FixedUpdate(fixedDeltaTime, player.Ship());
-            turret.FixedUpdate(fixedDeltaTime, player.Ship());
-            chaser.FixedUpdate(fixedDeltaTime, player.Ship());
+            asteroid.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
+            turret.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
+            chaser.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
             
             // Enemy-to-enemy collision
             for (size_t i = 0; i < enemies.size(); ++i)

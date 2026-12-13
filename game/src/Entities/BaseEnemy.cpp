@@ -75,25 +75,6 @@ void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& pro
     pos.y += vel.y * dt;
 }
 
-void BaseEnemy::FixedUpdate(float dt, PlayerShip& player) {
-
-    HandleEnemyMovement(dt);
-
-    float damp = expf(-drag * dt);
-    vel.x *= damp;
-    vel.y *= damp;
-
-    // Speed clamp
-    float speed = sqrtf(vel.x * vel.x + vel.y * vel.y);
-    if (speed > maxSpeed) {
-        vel.x *= maxSpeed / speed;
-        vel.y *= maxSpeed / speed;
-    }
-
-    pos.x += vel.x * dt;
-    pos.y += vel.y * dt;
-}
-
 void BaseEnemy::Draw() const {
     //draws asteroids
     DrawCircleV(pos, radius, color);

@@ -159,9 +159,9 @@ void Spawner::RemoveDead() {
         enemies.end());
 }
 
-void Spawner::FixedUpdate(float dt, PlayerShip& player) {
+void Spawner::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
     for (auto& e : enemies) {
-        e->FixedUpdate(dt, player);
+        e->FixedUpdate(dt, player, proj);
     }
 }
 
