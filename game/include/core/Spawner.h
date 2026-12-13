@@ -70,7 +70,8 @@ private:
 	void BeginWave();
 	void AdvanceWave();
 	void SpawnOne(const std::string& enemyName);
-	Vector2 PickSpawnPos() const;
+	Vector2 RandomSpawnPos() const;
+	Vector2 PickSpawnPos();
 	void RemoveDead();
 
 	std::vector<SpawnPoint> spawnPoints;
@@ -80,6 +81,8 @@ private:
 	// Names of every enemy still to spawn in the current wave, in order
 	std::vector<std::string> spawnQueue;
 	size_t nextToSpawn = 0;
+
+	size_t spawnPosIndex;
 
 	State state = State::Idle;
 	int currentWave = 0;
