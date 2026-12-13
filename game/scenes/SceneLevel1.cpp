@@ -29,7 +29,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         PlayerSession player;
 
         // Set spawners 
-        Spawner asteroidSpawner;
+        Spawner spawner;
         //Spawner turretSpawner;
         //Spawner shipSpawner;
 
@@ -48,14 +48,14 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         }
 
         void LoadEnemies() {
-            asteroidSpawner = Spawner(); //Fresh spawner so a reset restarts the wave
-            asteroidSpawner.AddSpawnPoint({ 200, 200 });
-            asteroidSpawner.AddSpawnPoint({ 3640, 200 });
-            asteroidSpawner.AddSpawnPoint({ 200, 1960 });
-            asteroidSpawner.AddSpawnPoint({ 3640, 1960 });
-            asteroidSpawner.AddWave({ {{"Turret", 4}}, 0.0f, 0.1f });
-            asteroidSpawner.AddWave({ {{"Chaser", 4}}, 0.0f, 0.1f });
-            asteroidSpawner.Start();
+            spawner = Spawner(); //Fresh spawner so a reset restarts the wave
+            spawner.AddSpawnPoint({ 200, 200 });
+            spawner.AddSpawnPoint({ 3640, 200 });
+            spawner.AddSpawnPoint({ 200, 1960 });
+            spawner.AddSpawnPoint({ 3640, 1960 });
+            spawner.AddWave({ {{"Turret", 4}}, 0.0f, 0.1f });
+            spawner.AddWave({ {{"Chaser", 4}}, 0.0f, 0.1f });
+            spawner.Start();
         }
 
         // Puts everything back to its starting state. Does not touch lives.
@@ -100,7 +100,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
             player.Update();
-            asteroidSpawner.Update(deltaTime);
+            spawner.Update(deltaTime);
 
             if (IsKeyPressed(KEY_H)) {
                 showInstructions = !showInstructions;
@@ -127,24 +127,24 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.FixedUpdate(fixedDeltaTime, level);
             if (player.IsAlive()) level.Collide(player.Ship());
 
-            asteroidSpawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
+            spawner.FixedUpdate(fixedDeltaTime, player.Ship(), projectiles);
 
-            auto& enemies = asteroidSpawner.Enemies(); //Enemies bounce off each other
+            auto& enemies = spawner.Enemies(); //Enemies bounce off each other
             for (size_t i = 0; i < enemies.size(); ++i)
                 for (size_t k = i + 1; k < enemies.size(); ++k)
                     BaseEnemy::CollidePair(*enemies[i], *enemies[k]);
 
-            for (auto& asteroid : asteroidSpawner.Enemies()) {
+            for (auto& asteroid : spawner.Enemies()) {
                 level.AsteroidCollide(*asteroid);   // walls and level bounds collisions get final say
             }
 
-            Damage::ResolvePlayerShots(projectiles, asteroidSpawner.Enemies());
+            Damage::ResolvePlayerShots(projectiles, spawner.Enemies());
 
-            if (state == State::Playing && player.IsAlive() && asteroidSpawner.IsFinished()) {
+            if (state == State::Playing && player.IsAlive() && spawner.IsFinished()) {
                 state = State::Victory;
             }
             
-            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), asteroidSpawner.Enemies())) {
+            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies())) {
                 player.Kill();
             }
         }
@@ -157,7 +157,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             projectiles.Draw();
             player.Draw();
             //for (auto& asteroid : asteroids) asteroid.Draw();
-            asteroidSpawner.Draw();
+            spawner.Draw();
             /*turretSpawner.Draw();
             shipSpawner.Draw();*/
 
