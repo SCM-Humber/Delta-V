@@ -180,6 +180,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="game\scenes\SceneLevel2.cpp" />
+    <ClCompile Include="game\scenes\SceneLevel3.cpp" />
     <ClCompile Include="game\src\Entities\ShipEnemy.cpp" />
     <ClCompile Include="game\src\Entities\TurretEnemy.cpp" />
     <ClCompile Include="game\scenes\SceneEngineTest.cpp" />

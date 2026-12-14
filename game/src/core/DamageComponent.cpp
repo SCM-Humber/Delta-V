@@ -65,6 +65,15 @@ bool Damage::ShipHitByEnemy(const PlayerShip& ship, const std::vector<std::uniqu
     return false;
 }
 
+bool Damage::ShipHitByEnemyProj(const PlayerShip& ship, ProjectileManager& projectiles) {
+    if (!ship.IsAlive()) return false;
+    for (Projectile& p : projectiles.All()) {
+        if (p.faction == Faction::Enemy) continue;
+        if (CheckCollisionCircles(ship.GetPos(), ship.GetRad(), p.pos, p.radius)) return true;
+    }
+    return false;
+}
+
 bool Damage::ShipHitByEnemy(const PlayerShip& ship, const std::vector<BaseEnemy>& enemies) {
     if (!ship.IsAlive()) return false;
     for (const BaseEnemy& e : enemies)
