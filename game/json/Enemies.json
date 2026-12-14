@@ -133,7 +133,7 @@
       "pointDrop": 150,
       "accel": 0.0,
       "drag": 0.0,
-      "turnSpeed": 0.0,
+      "turnSpeed": 4.0,
       "maxSpeed": 0.0,
       "bounceStrength": 0.0,
       "radius": 110,

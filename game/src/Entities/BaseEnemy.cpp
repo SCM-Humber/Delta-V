@@ -40,10 +40,26 @@ void BaseEnemy::MoveDirInit() {
     isInit = true;
 }
 
-void BaseEnemy::LookAtPlayer(PlayerShip& player) {
+void BaseEnemy::LookAtPlayer(PlayerShip& player, float dt) {
     float dx = player.GetPos().x - pos.x;
     float dy = player.GetPos().y - pos.y;
-    angle = atan2f(dy, dx) * RAD2DEG;
+    float targetAngle = atan2f(dy, dx) * RAD2DEG;
+
+    if (turnSpeed <= 0.0f) {
+        angle = targetAngle;
+        return;
+    }
+
+    // Shortest signed angle difference in [-180, 180]
+    float diff = std::remainderf(targetAngle - angle, 360.0f);
+    float step = (turnSpeed * RAD2DEG) * dt;
+
+    if (fabsf(diff) <= step) {
+        angle = targetAngle;
+    }
+    else {
+        angle += (diff > 0.0f) ? step : -step;
+    }
 }
 
 void BaseEnemy::HandleEnemyMovement(float dt) {
@@ -51,9 +67,9 @@ void BaseEnemy::HandleEnemyMovement(float dt) {
     vel.y += accel * dt;
 }
 
-void BaseEnemy::Launch(Vector2 dir){
-	vel = { dir.x * maxSpeed, dir.y * maxSpeed };
-	isInit = true;
+void BaseEnemy::Launch(Vector2 dir) {
+    vel = { dir.x * maxSpeed, dir.y * maxSpeed };
+    isInit = true;
 }
 
 void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
@@ -144,7 +160,7 @@ void BaseEnemy::BounceOff(Rectangle r) {
     }
 }
 
-void BaseEnemy::CollidePair(BaseEnemy& a, BaseEnemy& b){
+void BaseEnemy::CollidePair(BaseEnemy& a, BaseEnemy& b) {
     Vector2 d = Vector2Subtract(b.pos, a.pos);
     float distSq = d.x * d.x + d.y * d.y;
     float minDist = a.radius + b.radius;

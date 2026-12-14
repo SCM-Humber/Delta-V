@@ -27,12 +27,13 @@ std::unique_ptr<TurretEnemy> TurretEnemy::Create(Vector2 pos, std::string name) 
 
 void TurretEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
 
-    LookAtPlayer(player);
+    LookAtPlayer(player, dt);
 
     fireCooldown -= dt;
     if (fireQueued) {
         if (fireCooldown <= 0.0f && proj.CountActive(Faction::Enemy) < maxShots) {
-            Vector2 facing = {cosf(angle * DEG2RAD), sinf(angle * DEG2RAD) };
+            float rad = angle * DEG2RAD;
+            Vector2 facing = { cosf(rad), sinf(rad) };
             Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
             proj.Spawn(tip, facing, bulletSpeed, Faction::Enemy);
             fireCooldown = fireRate;

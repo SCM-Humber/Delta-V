@@ -15,7 +15,7 @@ std::unique_ptr<ShipEnemy> ShipEnemy::Create(Vector2 pos, std::string name) {
             auto enemy = std::make_unique<ShipEnemy>();
             entry.get_to(*enemy);
             enemy->pos = pos;
-            enemy->MoveDirInit();
+            enemy->vel = { 0.0f, 0.0f };
             return enemy;
         }
     }
@@ -24,18 +24,48 @@ std::unique_ptr<ShipEnemy> ShipEnemy::Create(Vector2 pos, std::string name) {
     return nullptr;
 }
 
-void ShipEnemy::ChasePlayer(PlayerShip& player) {
+void ShipEnemy::ChasePlayer(float dt, PlayerShip& player) {
+    stateTimer += dt;
 
+    if (stateTimer < 1.5f) {
+        // Phase 1: Turn toward the player
+        isThrusting = false;
+        LookAtPlayer(player, dt);
+    }
+    else if (stateTimer < 2.2f) {
+        // Phase 2: Stop turning and burst forward
+        isThrusting = true;
+        float rad = angle * DEG2RAD;
+        vel.x += cosf(rad) * accel * dt;
+        vel.y += sinf(rad) * accel * dt;
+    }
+    else {
+        stateTimer = 0.0f;
+    }
 }
 
 void ShipEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& proj) {
-    LookAtPlayer(player);
-    ChasePlayer(player);
+    ChasePlayer(dt, player);
+
+    float damp = expf(-drag * dt);
+    vel.x *= damp;
+    vel.y *= damp;
+
+    // Speed clamp
+    float speed = sqrtf(vel.x * vel.x + vel.y * vel.y);
+    if (speed > maxSpeed && speed > 0.0f) {
+        vel.x *= maxSpeed / speed;
+        vel.y *= maxSpeed / speed;
+    }
+
+    pos.x += vel.x * dt;
+    pos.y += vel.y * dt;
 }
 
 void ShipEnemy::Draw() const {
     auto xform = [&](Vector2 p) -> Vector2 {
-        float s = sinf(angle), c = cosf(angle);
+        float rad = (angle + 90.0f) * DEG2RAD;
+        float s = sinf(rad), c = cosf(rad);
         return { pos.x + p.x * c - p.y * s,
                  pos.y + p.x * s + p.y * c };
         };
