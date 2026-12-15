@@ -67,7 +67,7 @@ private:
     std::unique_ptr<Scene> currentScene;
     std::unique_ptr<Scene> nextScene;
     std::string currentSceneName = "None";
-    enum class State { PLAYING, FADING_OUT, FADING_IN };
+    enum class State { PLAYING, PAUSED, FADING_OUT, FADING_IN };
     State state = State::PLAYING;
     float fadeAlpha = 0.0f;
 

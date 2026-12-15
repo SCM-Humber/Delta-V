@@ -35,7 +35,7 @@ void TurretEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& p
             float rad = angle * DEG2RAD;
             Vector2 facing = { cosf(rad), sinf(rad) };
             Vector2 tip = { pos.x + facing.x * barrelLength, pos.y + facing.y * barrelLength };
-            proj.Spawn(tip, facing, bulletSpeed, faction);
+            proj.Spawn(tip, facing, 30.0f, bulletSpeed, faction, 1, 5.0f, PINK);
             fireCooldown = fireRate;
         }
     }

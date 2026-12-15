@@ -126,7 +126,7 @@ void SceneManager::Render() {
     
     // This is where the fading magic happens. If the scene state isn't PLAYING, we draw a big-ass
     // rectangle over the screen, set its color to black, and set its opacity to fadeAlpha.
-    if (state != State::PLAYING) {
+    if (state != State::PLAYING && state != State::PAUSED) {
         DrawRectangle(0, 0, 4000, 4000, Fade(BLACK, fadeAlpha));
     }
 }

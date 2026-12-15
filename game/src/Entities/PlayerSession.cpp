@@ -19,7 +19,7 @@ bool PlayerSession::FixedUpdate(float dt, ProjectileManager& proj) {
     if (state != State::Dead) return false;
 
     respawnTimer.Update(dt);
-    if (!respawnTimer.isFinished()) return false;
+    if (!respawnTimer.IsFinished()) return false;
 
     if (lives > 0) return true;    // scene resets the round, then calls Spawn()
     state = State::GameOver;

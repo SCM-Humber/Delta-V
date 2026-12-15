@@ -1,22 +1,25 @@
 #include <core/Timer.h>
 
 // Tell the timer to start running.
-void Timer::Start() { isRunning = true; };
+void Timer::Start() { running = true; };
 
 // tell the timer to stop running, but leave lifetime where it is.
-void Timer::Pause() { isRunning = false; };
+void Timer::Pause() { running = false; };
 
 // Reset lifetime to duration. This will respect the current running status.
 void Timer::Reset() { lifetime = duration; };
 
 // Stop the timer and reset it.
 void Timer::Stop() {
-	isRunning = false;
+	running = false;
 	lifetime = duration;
 };
 
 // Return true if the timer is finished.
-bool Timer::isFinished() { return lifetime <= 0.0f; };
+bool Timer::IsFinished() { return lifetime <= 0.0f; };
+
+// Return whether the timer is running.
+bool Timer::IsRunning() { return running; };
 
 // Return the progress of the timer as a normalized float
 float Timer::getProgress() {
@@ -32,7 +35,7 @@ float Timer::getProgress() {
 
 void Timer::Update(float deltaTime) {
 	// If the timer is running and not finished...
-	if (isRunning && lifetime > 0.0f) {
+	if (running && lifetime > 0.0f) {
 		// ... subtract deltatime from lifetime.
 		lifetime -= deltaTime;
 	}

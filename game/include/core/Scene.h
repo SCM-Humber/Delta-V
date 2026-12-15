@@ -18,6 +18,8 @@ public:
     virtual void Update(float deltaTime) = 0;
     virtual void FixedUpdate(float fixedDeltaTime) = 0;
     virtual void Render() = 0;
-    virtual void DrawDebugUI() {} 
+    virtual void DrawDebugUI() {};
     virtual void Unload() = 0;
+
+    virtual bool IsGameplay() { return true; };
 };

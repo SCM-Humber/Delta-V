@@ -130,7 +130,7 @@ void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
         if (fireCooldown <= 0.0f && proj.CountActive(Faction::Player) < maxShots) {
             Vector2 facing = { sinf(angle), -cosf(angle) };
             Vector2 tip = { pos.x + facing.x * radius, pos.y + facing.y * radius };
-            proj.Spawn(tip, facing, bulletSpeed, Faction::Player);
+            proj.Spawn(tip, facing, 20.0f, bulletSpeed, Faction::Player, 1, 5.0f, SKYBLUE);
             sounds.playSound(SoundManager::Sounds::EntityShoot);
             fireCooldown = fireRate;
         }

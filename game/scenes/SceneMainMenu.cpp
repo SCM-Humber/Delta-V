@@ -111,6 +111,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// IF YOU EXPLICITLY LOAD ANYTHING ANYWHERE, MAKE SURE TO UNLOAD IT HERE. ////
             UnloadTexture(logo);
         }
+
+        bool IsGameplay() override {
+            // Main menu isn't gameplay.
+            return false;
+        }
     };
 
     // Add the scene to a registry at program start before main() runs so we have a list of every scene available.

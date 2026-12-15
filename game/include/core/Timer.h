@@ -4,7 +4,7 @@ class Timer {
 private:
 	float lifetime = 0.0f;
 	float duration = 0.0f;
-	bool isRunning = false;
+	bool running = false;
 public:
 	Timer() = default;
 	explicit Timer(const float d) : lifetime(d), duration(d) {};
@@ -13,7 +13,8 @@ public:
 	void Pause();
 	void Reset();
 	void Stop();
-	bool isFinished();
+	bool IsFinished();
+	bool IsRunning();
 	float getProgress();
 
 	void Update(float deltaTime);

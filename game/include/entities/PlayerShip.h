@@ -23,6 +23,8 @@ public:
 	float   GetRad() const { return radius; }
 
 	void SetPos(Vector2 _pos) { pos = _pos; }
+	void SetVel(Vector2 _vel) { vel = _vel; }
+	void SetAngle(float _angle) { angle = _angle; };
 	void SetMaxShots(int s) { maxShots = s; }
 
 	// ounce off the inside of level bounds
@@ -50,7 +52,7 @@ private:
 	bool  fireQueued = false;
 	float fireCooldown = 0.0f;
 	float fireRate = 0.0f;        // seconds between shots
-	float bulletSpeed = 1000.0f;
+	float bulletSpeed = 1500.0f;
 	int maxShots = 5;
 
 	float angle = 0.0f;   // radians, 0 = facing up

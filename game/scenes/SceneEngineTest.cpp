@@ -173,7 +173,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             if (state == State::Dead) {
                 respawnTimer.Update(fixedDeltaTime);
-                if (respawnTimer.isFinished()) {
+                if (respawnTimer.IsFinished()) {
                     if (maxLives > 0) ResetRound();
                     else state = State::GameOver;
                 }

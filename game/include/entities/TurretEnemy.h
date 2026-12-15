@@ -19,7 +19,7 @@ private:
 	//for turret shooting at the player
 	bool fireQueued = true;
 	float fireCooldown = 0.0f;
-	float fireRate = 3.0f; //shoot every set amount of seconds
-	float bulletSpeed = 1000.0f;
+	float fireRate = 2.0f; //shoot every set amount of seconds
+	float bulletSpeed = 500.0f;
 	static const int maxShots = 5;
 };

@@ -9,7 +9,7 @@ public:
     ProjectileManager() : pool(250) {}
 
     void Clear();
-    void Spawn(Vector2 pos, Vector2 dir, float speed, Faction f,
+    void Spawn(Vector2 pos, Vector2 dir, float radius, float speed, Faction f,
         int damage = 1, float lifetime = 5.0, Color color = SKYBLUE);
     void FixedUpdate(float dt, const Level& level);
     void Draw() const;
