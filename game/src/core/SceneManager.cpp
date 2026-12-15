@@ -56,6 +56,38 @@ void SceneManager::ChangeScene(std::string_view sceneName) {
     // If there IS already a scene loaded, queue up the scene we want to switch to and set the state to FADING_OUT
     nextScene = iterator->second();
     state = State::FADING_OUT;
+
+    // Re-initialize the pause menu to reset cursor memory between scenes.
+    pauseMenu.Init();
+}
+
+void SceneManager::Init() {
+    sounds.unloadSounds();
+    sounds.addSounds({ SoundManager::Sounds::MenuMove, SoundManager::Sounds::MenuSelect, SoundManager::Sounds::MenuDeselect });
+    sounds.loadSounds();
+
+    pauseMenu.Init();
+
+    pauseMenu.AddMenuItem({
+        .label = "Continue",
+        .action = [this]() {
+            state = State::PLAYING;
+        }
+        });
+
+    pauseMenu.AddMenuItem({
+        .label = "Restart",
+        .action = [this]() {
+            ChangeScene(currentSceneName);
+        }
+        });
+
+    pauseMenu.AddMenuItem({
+        .label = "Main Menu",
+        .action = [this]() {
+            ChangeScene("SceneMainMenu");
+        }
+    });
 }
 
 void SceneManager::Update(float deltaTime) {
@@ -99,6 +131,24 @@ void SceneManager::Update(float deltaTime) {
         currentScene->Update(deltaTime);
     }
 
+    if (currentScene && state == State::PAUSED) {
+        pauseMenu.Update(deltaTime);
+
+        if (input.MenuUp.Pressed()) {
+            pauseMenu.MoveUp();
+        }
+        if (input.MenuDown.Pressed()) {
+            pauseMenu.MoveDown();
+        }
+        if (input.MenuSelect.Pressed()) {
+            pauseMenu.Select();
+        }
+        if (input.MenuCancel.Pressed()) {
+            state = State::PLAYING;
+            sounds.playSound(SoundManager::Sounds::MenuDeselect);
+        }
+    }
+
     // Set debug UI toggle inputs.
     if (IsKeyPressed(KEY_F1)) {
         drawSceneSwitcher = !drawSceneSwitcher;
@@ -110,6 +160,18 @@ void SceneManager::Update(float deltaTime) {
     // Toggle fullscreen using F11 or Alt+Enter
     if (IsKeyPressed(KEY_F11) || (IsKeyDown(KEY_LEFT_ALT) && IsKeyPressed(KEY_ENTER)) || (IsKeyDown(KEY_RIGHT_ALT) && IsKeyPressed(KEY_ENTER))) {
         DisplayManager::ToggleFullscreen();
+    }
+
+    // Pause the game
+    if (input.GamePause.Pressed() && currentScene && currentScene->CanPause()) {
+        if (state == State::PLAYING) {
+            state = State::PAUSED;
+            sounds.playSound(SoundManager::Sounds::MenuSelect);
+        }
+        else if (state == State::PAUSED) {
+            state = State::PLAYING;
+            sounds.playSound(SoundManager::Sounds::MenuDeselect);
+        }
     }
 }
 
@@ -128,6 +190,15 @@ void SceneManager::Render() {
     // rectangle over the screen, set its color to black, and set its opacity to fadeAlpha.
     if (state != State::PLAYING && state != State::PAUSED) {
         DrawRectangle(0, 0, 4000, 4000, Fade(BLACK, fadeAlpha));
+    }
+
+    if (state == State::PAUSED) {
+        DrawRectangle(0, 0, 4000, 4000, Fade(BLACK, 0.35f));
+        DrawRectangle(960, 540, 1920, 1080, WHITE);
+        DrawRectangle(968, 548, 1904, 1064, BLACK);
+        DrawText("PAUSED", (3840 - MeasureText("PAUSED", 200)) / 2, 590, 200, WHITE);
+
+        pauseMenu.Render();
     }
 }
 
@@ -204,6 +275,7 @@ void SceneManager::DrawDebugUI() {
 }
 
 void SceneManager::Unload() {
+    sounds.unloadSounds();
     // When we unload SceneManager, also unload the current scene.
     if (currentScene) {
         currentScene->Unload();

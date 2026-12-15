@@ -42,14 +42,18 @@ void TurretEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& p
 }
 
 void TurretEnemy::Draw() const {
-    Rectangle recBarrel = { pos.x, pos.y, barrelLength, barrelWidth };
+    Rectangle recBarrelOutline = { pos.x, pos.y, barrelLength, barrelWidth };
+    Rectangle recBarrel = { pos.x + 8.0f, pos.y + 8.0f, barrelLength - 8.0f, barrelWidth - 8.0f };
 
     //puts the barrel in center
     Vector2 barrelOrign = { 0.0f, barrelWidth / 2.0f };
 
-    //draws barrel
-    DrawRectanglePro(recBarrel, barrelOrign, angle, RED);
-
+    // Draw Outline
     DrawCircleV(pos, radius, color);
-    DrawCircleV(pos, radius / 5.0f, DARKGRAY);
+    // Draw Barrel
+    DrawRectanglePro(recBarrelOutline, barrelOrign, angle, color);
+    // Draw Fill
+    DrawCircleV(pos, radius - 8.0f, ColorLerp(color, BLACK, 0.55f));
+    // Draw Pivot
+    DrawCircleV(pos, radius / 5.0f, Fade(BLACK, 0.25f));
 }

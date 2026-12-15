@@ -3,6 +3,8 @@
 #include <string>
 #include <functional>
 #include <core/SoundManager.h>
+#include <core/Timer.h>
+#include <core/Ease.h>
 
 using namespace std;
 
@@ -34,10 +36,24 @@ private:
 
     SoundManager sounds;
 
+    // Cursor animation timer
+    Timer cursorTimer = Timer(1.0f);
+
+    // Smooth movement state
+    Timer moveTimer = Timer(0.18f);
+    Vector2 cursorCurrentPos = { 0.0f, 0.0f };
+    Vector2 cursorStartPos = { 0.0f, 0.0f };
+    Vector2 cursorTargetPos = { 0.0f, 0.0f };
+
+    float GetCursorRadius() const { return fontSize * 0.65f; }
+    Vector2 GetTargetCursorPos(int index) const;
+    void StartCursorMove();
+
 public:
     Menu() = default;
     // Menu(int x, int y, int w, int h, anchor a) : posX(x), posY(y), width(w), height(h), baseHeight(h), anchorPos(a) {}
     Menu(int x, int y, int h, int f) : posX(x), posY(y), height(h), baseHeight(h), fontSize(f) {}
+    ~Menu() { sounds.unloadSounds(); }
 
     void Init();
 
@@ -47,7 +63,9 @@ public:
     void MoveDown();
     void Select();
 
-    void Update(double deltaTime);
+    void DrawCursor(Vector2 pos, float radius);
+
+    void Update(float deltaTime);
     void Render();
     
 };

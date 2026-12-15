@@ -11,6 +11,7 @@ void PlayerShip::Init(Vector2 startPos) {
 	fireCooldown = 0.0f;
     maxShots = 5;
 
+    sounds.unloadSounds();
     sounds.addSounds({
         SoundManager::Sounds::EntityThrust,
         SoundManager::Sounds::EntityShoot,
@@ -152,7 +153,7 @@ void PlayerShip::FixedUpdate(float dt, ProjectileManager& proj) {
 }
 
 void PlayerShip::Draw() const {
-    if (!alive) return;
+    /*if (!alive) return;
     auto xform = [&](Vector2 p) -> Vector2 {
         float s = sinf(angle), c = cosf(angle);
         return { pos.x + p.x * c - p.y * s,
@@ -174,5 +175,55 @@ void PlayerShip::Draw() const {
         Vector2 flame = xform({ 0.0f, radius * flicker });
         DrawLineEx(xform({ -radius * 0.25f, radius * 0.45f }), flame, 3.0f, ORANGE);
         DrawLineEx(xform({ radius * 0.25f, radius * 0.45f }), flame, 3.0f, ORANGE);
+    }*/
+
+    if (!alive) return;
+
+    float s = std::sinf(angle);
+    float c = std::cosf(angle);
+    auto xform = [&](Vector2 p) -> Vector2 {
+        return { pos.x + p.x * c - p.y * s,
+                 pos.y + p.x * s + p.y * c };
+        };
+
+    // Draw the flame first so its base tucks cleanly behind the ship's rear notch
+    if (thrusting) {
+        float flicker = 0.9f + 0.4f * GetRandomValue(0, 100) / 100.0f;
+
+        auto drawFlame = [&](float inset, Color col) {
+            float baseHalfW = std::max(1.0f, radius * 0.25f - inset);
+            float baseY = radius * 0.45f;
+            float tipY = std::max(baseY + 2.0f, radius * flicker - inset * 1.5f);
+
+            // Upward-pointing triangle (CCW winding in screen space: tip -> leftBase -> rightBase)
+            Vector2 flameTip = xform({ 0.0f, tipY });
+            Vector2 flameLeft = xform({ -baseHalfW, baseY });
+            Vector2 flameRight = xform({ baseHalfW, baseY });
+
+            DrawTriangle(flameTip, flameRight, flameLeft, col);
+            };
+
+        // Back flame (ORANGE) + inset inner core (YELLOW)
+        drawFlame(0.0f, ORANGE);
+        drawFlame(4.0f, YELLOW);
     }
+
+    // Helper to draw the ship chevron rotated by `angle`
+    auto drawShipChevron = [&](float inset, Color col) {
+        float r = std::max(1.0f, radius - inset);
+
+        // Local coordinates match your original ship proportions, rotated via xform
+        Vector2 nose = xform({ 0.0f, -r });
+        Vector2 left = xform({ -r * 0.7f, r * 0.7f });
+        Vector2 right = xform({ r * 0.7f, r * 0.7f });
+        Vector2 notch = xform({ 0.0f, r * 0.35f });
+
+        // Screen-space CCW winding: (nose -> left -> notch) and (nose -> notch -> right)
+        DrawTriangle(nose, left, notch, col);
+        DrawTriangle(nose, notch, right, col);
+        };
+
+    // Back hull uses the ship's color, front inset hull uses a slightly darker/tinted shade
+    drawShipChevron(0.0f, color);
+    drawShipChevron(8.0f, ColorLerp(color, BLACK, 0.5f));
 }

@@ -94,6 +94,7 @@ void BaseEnemy::FixedUpdate(float dt, PlayerShip& player, ProjectileManager& pro
 void BaseEnemy::Draw() const {
     //draws asteroids
     DrawCircleV(pos, radius, color);
+    DrawCircleV(pos, radius - 8.0f, ColorLerp(color, BLACK, 0.55f));
 }
 
 void BaseEnemy::BounceBounds(Rectangle bounds) {

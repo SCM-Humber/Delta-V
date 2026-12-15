@@ -72,13 +72,15 @@ bool Level::ObstructsShot(Vector2 c, float r) const { //Projectile collision usi
 }
 
 void Level::Draw() const {
-    DrawRectangleLinesEx(bounds, 4.0f, DARKBLUE);
+    float boundsThickness = std::max(bounds.x, bounds.y) * 2.0f;
+    DrawRectangleLinesEx({bounds.x - boundsThickness, bounds.y - boundsThickness, bounds.width + boundsThickness * 2.0f, bounds.height + boundsThickness * 2.0f }, boundsThickness, ColorLerp(VIOLET, BLACK, 0.5f));
+    DrawRectangleLinesEx({ bounds.x - 8.0f, bounds.y - 8.0f, bounds.width + 16.0f, bounds.height + 16.0f }, 8.0f, VIOLET);
     for (const Rectangle& wall : walls) {
-        DrawRectangleRec(wall, DARKGRAY);
-        DrawRectangleLinesEx(wall, 3.0f, RED);
+        DrawRectangleRec(wall, YELLOW);
+        DrawRectangleRec({wall.x + 8.0f, wall.y + 8.0f, wall.width - 16.0f, wall.height - 16.0f}, ColorLerp(YELLOW, BLACK, 0.5f));
     }
     for (const MovingWall& mw : movingWalls) {
-        DrawRectangleRec(mw.rect, DARKGRAY);
-        DrawRectangleLinesEx(mw.rect, 3.0f, ORANGE);
+        DrawRectangleRec(mw.rect, YELLOW);
+        DrawRectangleLinesEx({ mw.rect.x + 8.0f, mw.rect.y + 8.0f, mw.rect.width - 16.0f, mw.rect.height - 16.0f }, 3.0f, ColorLerp(YELLOW, BLACK, 0.5f));
     }
 }

@@ -51,6 +51,8 @@ bool SoundManager::isPlaying(Sounds _sound) {
     return false;
 }
 void SoundManager::unloadSounds() {
+    if (!IsAudioDeviceReady()) return;
+
     for (auto& sound : loadedSounds) {
         if (IsSoundValid(sound.second)) {
             UnloadSound(sound.second);

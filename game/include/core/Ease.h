@@ -4,7 +4,7 @@
 namespace Ease {
 
     // Starts slow, accelerates to the end
-    constexpr float In(float t) {
+    constexpr float Out(float t) {
         // Clamp t in case the timer input goes out of range for some reason.
         // This prevents overshoots.
         t = std::clamp(t, 0.0f, 1.0f);
@@ -16,14 +16,14 @@ namespace Ease {
     }
 
     // Starts fast, decelerates to a gentle stop
-    constexpr float Out(float t) {
+    constexpr float In(float t) {
         t = std::clamp(t, 0.0f, 1.0f);
         // Flip the timer input, apply Ease::In, and flip it again.
-        return 1.0f - In(1.0f - t);
+        return 1.0f - Out(1.0f - t);
     }
 
     // Starts slow, speeds up through the middle, ends slow
-    constexpr float InOut(float t) {
+    constexpr float OutIn(float t) {
         t = std::clamp(t, 0.0f, 1.0f);
 
         // Ease::In to 0.5f, then Ease::Out.
@@ -34,7 +34,7 @@ namespace Ease {
     }
 
     // Starts fast, slows down in the middle, speeds up to the end
-    constexpr float OutIn(float t) {
+    constexpr float InOut(float t) {
         t = std::clamp(t, 0.0f, 1.0f);
 
         // Ease::Out to 0.5f, then Ease::In.

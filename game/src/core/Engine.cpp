@@ -14,7 +14,10 @@ bool Engine::Initialize() {
     // Setup ImGui
     rlImGuiSetup(true);
 
-    // Set the default scene the game starts on (currently TestScene)
+    // Initialize the scene manager
+    scenes.Init();
+
+    // Set the default scene the game starts on
     scenes.ChangeScene("SceneMainMenu");
     return true;
 }
@@ -26,7 +29,7 @@ void Engine::Run() {
     float accumulator = 0.0f;
 
     // Using RayLib's WindowShouldClose() to control the game loop.
-    while (!WindowShouldClose()) {
+    while (!WindowShouldClose() && !scenes.ShouldQuit()) {
         // Get the frametime of the current frame
         float frameTime = GetFrameTime();
         // Cap frametime at 250ms so that logic and physics can still update even

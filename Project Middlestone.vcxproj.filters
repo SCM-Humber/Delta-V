@@ -176,12 +176,24 @@
     <ClCompile Include="game\scenes\SceneLevel3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="game\scenes\SceneLevel1Alt.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="game\json\Enemies.json" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="game\assets\logo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="game\assets\logo_left.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="game\assets\logo_mask.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="game\assets\logo_right.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

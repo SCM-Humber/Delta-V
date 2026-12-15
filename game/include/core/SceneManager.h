@@ -5,6 +5,9 @@
 #include <string_view>
 #include <unordered_map>
 #include "Scene.h"
+#include "core/InputHandler.h"
+#include "core/SoundManager.h"
+#include "core/Menu.h"
 
 class SceneManager {
 public:
@@ -16,11 +19,17 @@ public:
 
     void ChangeScene(std::string_view sceneName);
 
+    void Init();
+
     void Update(float deltaTime);
     void FixedUpdate(float fixedDeltaTime);
     void Render();
     void DrawDebugUI();
     void Unload();
+
+    // Use these to cleanly exit the game
+    void QuitGame() { shouldQuit = true; }
+    bool ShouldQuit() const { return shouldQuit; }
 
     // This one's a doozie. What this does is gets FileName out of C:/File/Path/FileName.cpp.
     // Making this static constexpr makes the compiler evaluate it at compile time before we ever create a SceneManager instance.
@@ -64,6 +73,8 @@ public:
     }
 
 private:
+    bool shouldQuit = false;
+
     std::unique_ptr<Scene> currentScene;
     std::unique_ptr<Scene> nextScene;
     std::string currentSceneName = "None";
@@ -77,6 +88,11 @@ private:
     bool drawSceneDebugUI = false;
 
     bool hasScanned = false;
+
+    InputHandler input;
+    SoundManager sounds;
+
+    Menu pauseMenu = Menu(1920, 900, 640, 120);
 };
 
 // _registered_scene is a dummy variable that only exists to force the compiler to run AutoRegister when it evaluates REGISTER_SCENE

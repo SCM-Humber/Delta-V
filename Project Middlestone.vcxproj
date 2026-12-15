@@ -179,6 +179,7 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
     <ClInclude Include="vendor\rlImGui\rlImGui.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="game\scenes\SceneLevel1Alt.cpp" />
     <ClCompile Include="game\scenes\SceneLevel2.cpp" />
     <ClCompile Include="game\scenes\SceneLevel3.cpp" />
     <ClCompile Include="game\src\Entities\ShipEnemy.cpp" />
@@ -214,6 +215,9 @@ xcopy /E /I /Y "$(ProjectDir)game\json" "$(OutDir)game\json"</Command>
   </ItemGroup>
   <ItemGroup>
     <Image Include="game\assets\logo.png" />
+    <Image Include="game\assets\logo_left.png" />
+    <Image Include="game\assets\logo_mask.png" />
+    <Image Include="game\assets\logo_right.png" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="game\json\gamecontrollerdb.txt" />

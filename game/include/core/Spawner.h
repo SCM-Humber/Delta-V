@@ -61,7 +61,7 @@ public:
 
 	int numEnemies() const { return enemies.size(); }
 
-	bool showMarker = true;   // bool on if it should draw a small circle at the spawn location
+	bool showMarker = false;   // bool on if it should draw a small circle at the spawn location
 
 private:
 

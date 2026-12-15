@@ -165,7 +165,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Initialize player
             player.NewGame();
             player.Spawn(level.GetSpawn());
-            player.Ship().SetMaxShots(10);
+            player.Ship().SetMaxShots(5);
         }
 
         void Update(float deltaTime) override {
@@ -207,13 +207,13 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Derive eased alpha from timers
             if (timerFlip)
             {
-                alpha1 = 1.0f - Ease::InOut(wallCycle2.getProgress());
-                alpha2 = 1.0f - Ease::InOut(wallCycle1.getProgress());
+                alpha1 = 1.0f - Ease::OutIn(wallCycle2.getProgress());
+                alpha2 = 1.0f - Ease::OutIn(wallCycle1.getProgress());
             }
             else
             {
-                alpha1 = Ease::InOut(wallCycle1.getProgress());
-                alpha2 = Ease::InOut(wallCycle2.getProgress());
+                alpha1 = Ease::OutIn(wallCycle1.getProgress());
+                alpha2 = Ease::OutIn(wallCycle2.getProgress());
             }
 
             // Build level
@@ -251,12 +251,20 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             }
 
             // Handle projectile screen looping
-            for (auto& projectile : projectiles.All())
+            /*for (auto& projectile : projectiles.All())
             {
                 if (projectile.pos.x > 3840.0f + projectile.radius / 2.0f) { projectile.pos.x = 0.0f - projectile.radius / 2.0f; }
                 if (projectile.pos.x < 0.0f - projectile.radius / 2.0f) { projectile.pos.x = 3840.0f + projectile.radius / 2.0f; }
                 if (projectile.pos.y > 2160.0f + projectile.radius / 2.0f) { projectile.pos.y = 0.0f - projectile.radius / 2.0f; }
                 if (projectile.pos.y < 0.0f - projectile.radius / 2.0f) { projectile.pos.y = 2160.0f + projectile.radius / 2.0f; }
+            }*/
+            // Projectile looping kind of sucks, so I'm just gonna delete projectiles as soon as they're off screen.
+            for (auto& projectile : projectiles.All())
+            {
+                if (projectile.pos.x > 3840.0f + projectile.radius / 2.0f) { projectile.life = 0.0f; }
+                if (projectile.pos.x < 0.0f - projectile.radius / 2.0f) { projectile.life = 0.0f; }
+                if (projectile.pos.y > 2160.0f + projectile.radius / 2.0f) { projectile.life = 0.0f; }
+                if (projectile.pos.y < 0.0f - projectile.radius / 2.0f) { projectile.life = 0.0f; }
             }
 
             // Handle game state
@@ -294,7 +302,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // On game over, press any key to restart the entire level
             if (player.IsGameOver() && input.AnyKey()) {
-                sceneManager->ChangeScene("SceneLevel2");
+                sceneManager->ChangeScene("SceneMainMenu");
             }
 
             // On victory, press any key to continue to the next level
@@ -404,19 +412,18 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-            player.Draw();
             asteroid.Draw();
             turret.Draw();
             chaser.Draw();
+            player.Draw();
             projectiles.Draw();
             player.DrawHUD();
 
             if (state == State::Victory) {
                 const char* msg = "VICTORY!";
                 const char* sub = "Press any key to continue";
-                DrawRectangle(960, 850, 1920, 400, BLACK);
-                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
-
+                DrawRectangle(960, 850, 1920, 400, GREEN);
+                DrawRectangle(968, 858, 1904, 384, BLACK);
                 DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
                 DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
             }
@@ -432,9 +439,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     subStr = "Press any key to proceed";
                 }
                 const char* sub = subStr.c_str();
-                DrawRectangle(960, 850, 1920, 400, BLACK);
-                DrawRectangleLines(960, 850, 1920, 400, GREEN);
-
+                DrawRectangle(960, 850, 1920, 400, BLUE);
+                DrawRectangle(968, 858, 1904, 384, BLACK);
                 DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, BLUE);
                 DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
             }

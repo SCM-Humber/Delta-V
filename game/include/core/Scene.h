@@ -11,6 +11,9 @@ protected:
     // This allows SceneManager to access Private and Protected members of scenes if needed.
     friend class SceneManager;
 
+    // Flag to determine if scene can be paused
+    bool pausable = true;
+
 public:
     virtual ~Scene() = default;
 
@@ -21,5 +24,5 @@ public:
     virtual void DrawDebugUI() {};
     virtual void Unload() = 0;
 
-    virtual bool IsGameplay() { return true; };
+    virtual bool CanPause() { return pausable; };
 };

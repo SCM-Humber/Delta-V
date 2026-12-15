@@ -6,6 +6,8 @@
 
 class PlayerShip {
 public:
+	~PlayerShip() { sounds.unloadSounds(); }
+
 	void Init(Vector2 startPos);
 
 	void Kill();
@@ -40,7 +42,7 @@ private:
 	float drag = 0.15f;
 	float bounceStrength = 0.80f; // 1 = perfect bounce
 	float maxSpeed = 900.0f;
-	Color color = YELLOW;
+	Color color = WHITE;
 
 	bool alive = true;
 

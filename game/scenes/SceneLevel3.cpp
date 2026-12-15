@@ -35,13 +35,21 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         Spawner chaser;
         Level level;
 
+        //Initialize wait timer
+        float waitDuration = 1.5f;
+        Timer waitTimer = Timer(waitDuration);
+
         //To make mixed-enemy waves.
         size_t spawnWave = 0;
         bool allWavesFinished = false;
+        bool notificationDismissed = false;
+
+        // Debug flags
+        bool PlayerInvincible = false;
 
         void SpawnEnemies() {
             // This should ensure that SpawnEnemies() only ever fires when each wave is complete.
-            if (!asteroid.IsRunning() && !turret.IsRunning() && !chaser.IsRunning())
+            if (!asteroid.IsRunning() && !turret.IsRunning() && !chaser.IsRunning() && notificationDismissed)
             {
                 switch (spawnWave)
                 {
@@ -70,6 +78,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     chaser.Start();
                     // Increment spawn wave count
                     ++spawnWave;
+                    // This allows the pre-wave notification to activate automatially
+                    notificationDismissed = false;
                     break;
                 case 1:
                     // Re-initialize the spawners with each wave
@@ -91,6 +101,8 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     chaser.Start();
                     // Increment spawn wave count
                     ++spawnWave;
+                    // This allows the pre-wave notification to activate automatially
+                    notificationDismissed = false;
                     break;
                 case 2:
                     // Re-initialize the spawners with each wave
@@ -116,6 +128,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     turret.Start();
                     // Increment spawn wave count
                     ++spawnWave;
+                    // No need to setup the pre-wave notification on the final wave
                     break;
                 default:
                     allWavesFinished = true;
@@ -132,15 +145,24 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // Initialize level
             level.Clear();
-            // Bounds draw even if not set, so I'm just pushing them way outside of the level
-            // area so they don't draw. They're otherwise useless here.
-            level.SetBounds(-1000.0f, -1000.0f, 5840.0f, 4160.0f);
+            // Set bounds
+            const float W = 3840.0f, H = 2160.0f;
+            const float border = 40.0f;
+            level.SetBounds(border, border, W - border * 2, H - border * 2);
             level.SetSpawn(1920.0f, 1080.0f); // Center screen
+
+            // Build level
+            level.Clear();
+            level.AddWall(1100, 400, 400, 300);
+            level.AddWall(2300, 400, 400, 300);
+            level.AddWall(1100, 1600, 1600, 150);
+            level.AddWall(950, 1495, 300, 100);
+            level.AddWall(2550, 1495, 300, 100);
 
             // Initialize player
             player.NewGame();
             player.Spawn(level.GetSpawn());
-            player.Ship().SetMaxShots(100);
+            player.Ship().SetMaxShots(5);
         }
 
         void Update(float deltaTime) override {
@@ -163,25 +185,14 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // Spawn enemies
             SpawnEnemies();
 
+            // Update the wait timer
+            waitTimer.Update(deltaTime);
+
             // Consolidate all enemies into one vector for looping later
             enemies.clear();
             for (const auto& enemy : asteroid.Enemies()) { enemies.emplace_back(enemy.get()); }
             for (const auto& enemy : turret.Enemies()) { enemies.emplace_back(enemy.get()); }
             for (const auto& enemy : chaser.Enemies()) { enemies.emplace_back(enemy.get()); }
-
-            // Build level
-            level.Clear();
-
-            const float W = 3840.0f, H = 2160.0f;
-            const float border = 40.0f;
-            level.SetBounds(border, border, W - border * 2, H - border * 2);
-
-            
-            level.AddWall(1100, 400, 400, 300);
-            level.AddWall(2300, 400, 400, 300);
-            level.AddWall(1100, 1600, 1600, 150);
-            level.AddWall(950, 1495, 300, 100);
-            level.AddWall(2550, 1495, 300, 100);
 
             // Update the player
             player.Update();
@@ -195,14 +206,49 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 state = State::Victory;
             }
 
+            // If no wave is active, initialize
+            if (!asteroid.IsRunning() && !turret.IsRunning() && !chaser.IsRunning()) {
+                // Clear projectiles and enemies
+                projectiles.Clear();
+                asteroid.Clear();
+                turret.Clear();
+                chaser.Clear();
+                // Reset player
+                player.Ship().SetVel({ 0.0f, 0.0f });
+                player.Ship().SetPos({ 1920.0f, 1080.0f });
+                player.Ship().SetAngle({ 0.0f });
+                // Start wait timer if it's not already running
+                if (!waitTimer.IsRunning())
+                {
+                    waitTimer.Start();
+                }
+                // Dismiss pre-wave notification
+                if (!notificationDismissed && input.AnyKey()) {
+                    if (waitTimer.IsFinished()) {
+                        notificationDismissed = true;
+                        waitTimer.Stop();
+                    }
+                }
+            }
+
             // On game over, press any key to restart the entire level
             if (player.IsGameOver() && input.AnyKey()) {
-                sceneManager->ChangeScene("SceneLevel3");
+                sceneManager->ChangeScene("SceneLevel2");
             }
 
             // On victory, press any key to continue to the next level
-            if (player.IsGameOver() && input.AnyKey()) {
+            if (state == State::Victory && input.AnyKey()) {
                 sceneManager->ChangeScene("SceneMainMenu");
+            }
+
+            //DEBUG CHEATS
+            if (IsKeyPressed(KEY_F7)) {
+                PlayerInvincible = !PlayerInvincible;
+            }
+            if (IsKeyPressed(KEY_F8)) {
+                asteroid.Clear();
+                turret.Clear();
+                chaser.Clear();
             }
 
             // NOTE: If you want to change scenes, do that here using the following code:
@@ -268,7 +314,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), turret.Enemies()) ||
                 state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), chaser.Enemies()) ||
                 state == State::Playing && Damage::ShipHitByEnemyProj(player.Ship(), projectiles)) {
-                player.Kill();
+                if (!PlayerInvincible) { player.Kill(); }
             }
         }
 
@@ -277,20 +323,36 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// ANYTHING THAT DRAWS PIXELS TO THE SCREEN. PRETTY SELF-EXPLANATORY. ////
 
             level.Draw();
-            player.Draw();
             asteroid.Draw();
             turret.Draw();
             chaser.Draw();
+            player.Draw();
             projectiles.Draw();
             player.DrawHUD();
 
             if (state == State::Victory) {
                 const char* msg = "VICTORY!";
                 const char* sub = "Press any key to continue";
-                DrawRectangle(960, 850, 1920, 400, BLACK);
-                DrawRectangleLines(960, 850, 1920, 400, YELLOW);
-
+                DrawRectangle(960, 850, 1920, 400, GREEN);
+                DrawRectangle(968, 858, 1904, 384, BLACK);
                 DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, GREEN);
+                DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
+            }
+
+            if (!asteroid.IsRunning() && !turret.IsRunning() && !chaser.IsRunning() && !notificationDismissed) {
+                std::string msgStr = "Wave " + std::to_string(spawnWave + 1) + " Start";
+                const char* msg = msgStr.c_str();
+                std::string subStr = "";
+                if (waitTimer.IsRunning() && !waitTimer.IsFinished()) {
+                    subStr = "Waiting " + std::format("{:.1f}", waitDuration - (waitTimer.getProgress() * waitDuration)) + " seconds...";
+                }
+                else if (waitTimer.IsFinished()) {
+                    subStr = "Press any key to proceed";
+                }
+                const char* sub = subStr.c_str();
+                DrawRectangle(960, 850, 1920, 400, BLUE);
+                DrawRectangle(968, 858, 1904, 384, BLACK);
+                DrawText(msg, (3840 - MeasureText(msg, 200)) / 2, 900, 200, BLUE);
                 DrawText(sub, (3840 - MeasureText(sub, 80)) / 2, 1150, 80, LIGHTGRAY);
             }
         }
