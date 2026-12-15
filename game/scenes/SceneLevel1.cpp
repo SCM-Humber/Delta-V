@@ -147,7 +147,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 state = State::Victory;
             }
             
-            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies()) ||
+            if (state == State::Playing && Damage::ShipHitByEnemy(player.Ship(), spawner.Enemies()) || 
                 state == State::Playing && Damage::ShipHitByEnemyProj(player.Ship(), projectiles)) {
                 player.Kill();
             }

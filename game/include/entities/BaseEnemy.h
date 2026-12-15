@@ -26,6 +26,7 @@ struct BaseEnemy {
 	Vector2 moveDir;
 	Vector2 pos;
 	Color color;
+	Faction faction = Faction::Enemy;
 
 	bool isInit = false;
 
