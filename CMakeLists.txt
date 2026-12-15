@@ -37,6 +37,9 @@ set(SOURCES
     game/scenes/SceneEngineTest.cpp
     game/scenes/SceneMainMenu.cpp
     game/scenes/SceneLevel1.cpp
+    game/scenes/SceneLevel2.cpp
+    game/scenes/SceneLevel3.cpp
+    game/scenes/SceneLevel1Alt.cpp
     game/scenes/SceneMarcosTest.cpp
     game/scenes/SceneSpawnerTest.cpp
 )
