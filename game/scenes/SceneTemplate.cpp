@@ -1,6 +1,7 @@
 #include "core/Scene.h"
 #include "core/SceneManager.h"
 #include "core/DisplayManager.h"
+#include "core/InputHandler.h"
 #include <raylib.h>
 #include <imgui.h>
 
@@ -8,6 +9,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
     class ThisScene : public Scene {
     private:
+        InputHandler input;
 
     public:
         ThisScene() = default;
@@ -36,7 +38,11 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             //// IF YOU'RE NOT SURE WHERE TO PUT SOMETHING, PUT IT HERE. IT CAN BE MOVED LATER IF NEEDED. ////
 
             // NOTE: If you want to change scenes, do that here using the following code:
-            // sceneManager->ChangeScene("SceneName");
+            if (input.AnyKey())
+            {
+                sceneManager->ChangeScene("SceneMainMenu");
+            }
+            
         }
 
         void FixedUpdate(float fixedDeltaTime) override {

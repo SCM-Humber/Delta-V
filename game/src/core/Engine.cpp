@@ -18,7 +18,7 @@ bool Engine::Initialize() {
     scenes.Init();
 
     // Set the default scene the game starts on
-    scenes.ChangeScene("SceneMainMenu");
+    scenes.ChangeScene("SceneTemplate");
     return true;
 }
 
