@@ -13,7 +13,6 @@
 #include <raylib.h>
 #include <imgui.h>
 #include <math.h>
-#include <format>
 // Need these for looping over multiple enemy spawners together
 #include <ranges>
 #include <span>
@@ -36,25 +35,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         Spawner chaser;
         Level level;
 
-        //Initialize wait timer
-        float waitDuration = 1.5f;
-        Timer waitTimer = Timer(waitDuration);
-
-        // Initialize Timers
-        Timer wallCycle1 = Timer(8.0f);
-        Timer wallCycle2 = Timer(8.0f);
-        bool timerFlip = false;
-
-        // Initialize alpha for wall lerping
-        float alpha1 = 0.0f, alpha2 = 0.0f;
-
         //To make mixed-enemy waves.
         size_t spawnWave = 0;
         bool allWavesFinished = false;
-        bool notificationDismissed = false;
-
-        // Debug flags
-        bool PlayerInvincible = false;
 
         void SpawnEnemies() {
             // This should ensure that SpawnEnemies() only ever fires when each wave is complete.
@@ -62,25 +45,31 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             {
                 switch (spawnWave)
                 {
+                   // W = 3840.0f, H = 2160.0f
                 case 0:
                     // Re-initialize the spawners with each wave
                     asteroid = Spawner();
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                    
+                    asteroid.AddSpawnPoint({ 350, 350 });
+                    asteroid.AddSpawnPoint({ 3490, 350 });
+                    asteroid.AddSpawnPoint({ 350, 2110 });
+                    asteroid.AddSpawnPoint({ 3490, 2110 });
+                    turret.AddSpawnPoint({ 150, 1200 });
+                    turret.AddSpawnPoint({ 3690, 1200 });
+                    chaser.AddSpawnPoint({ 950, 1695 });
+                    chaser.AddSpawnPoint({ 2800, 1695 });
                     // Add waves
-                    
+                    asteroid.AddWave({ {{"Medium Asteroid", 8}}, 0.0f, 0.0f });
+                    turret.AddWave({ {{"Turret", 2}}, 0.0f, 0.0f });
+                    chaser.AddWave({ {{"Chaser", 2}}, 0.0f, 0.0f });
                     // Start spawners
                     asteroid.Start();
                     turret.Start();
                     chaser.Start();
                     // Increment spawn wave count
                     ++spawnWave;
-                    // This allows the pre-wave notification to activate automatially
-                    notificationDismissed = false;
-                    // Start the wall cycle timer
-                    wallCycle1.Start();
                     break;
                 case 1:
                     // Re-initialize the spawners with each wave
@@ -88,18 +77,20 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                   
+                    chaser.AddSpawnPoint({ 1920, 250 });
+                    chaser.AddSpawnPoint({ 1920, 1910 });
+                    chaser.AddSpawnPoint({ 400, 250 });
+                    chaser.AddSpawnPoint({ 400, 1080});
+                    chaser.AddSpawnPoint({ 400, 1910});
+                    chaser.AddSpawnPoint({ 3440, 250});
+                    chaser.AddSpawnPoint({ 3440, 1080 });
+                    chaser.AddSpawnPoint({ 3440, 1910 });
                     // Add waves
-                    
+                    chaser.AddWave({ {{"Chaser", 10}}, 0.0f, 0.0f });
                     // Start spawners
-                    turret.Start();
                     chaser.Start();
                     // Increment spawn wave count
                     ++spawnWave;
-                    // This allows the pre-wave notification to activate automatially
-                    notificationDismissed = false;
-                    // Start the wall cycle timer
-                    wallCycle1.Start();
                     break;
                 case 2:
                     // Re-initialize the spawners with each wave
@@ -107,16 +98,24 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                    
+                    asteroid.AddSpawnPoint({ 1920, 250 });
+                    asteroid.AddSpawnPoint({ 1920, 1910 });
+                    asteroid.AddSpawnPoint({ 400, 250 });
+                    asteroid.AddSpawnPoint({ 400, 1080 });
+                    asteroid.AddSpawnPoint({ 400, 1910 });
+                    asteroid.AddSpawnPoint({ 3440, 250 });
+                    asteroid.AddSpawnPoint({ 3440, 1080 });
+                    asteroid.AddSpawnPoint({ 3440, 1910 });
+                    turret.AddSpawnPoint({ 150, 150 });
+                    turret.AddSpawnPoint({ 3690, 2010 });
                     // Add waves
-                    
+                    asteroid.AddWave({ {{"Large Asteroid", 20}}, 0.0f, 0.0f });
+                    turret.AddWave({ {{"Turret", 2}}, 0.0f, 0.0f });
                     // Start spawners
                     asteroid.Start();
+                    turret.Start();
                     // Increment spawn wave count
                     ++spawnWave;
-                    // No need to setup the pre-wave notification on the final wave
-                    // Start the wall cycle timer
-                    wallCycle1.Start();
                     break;
                 default:
                     allWavesFinished = true;
@@ -133,10 +132,9 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // Initialize level
             level.Clear();
-            // Set bounds
-            const float W = 3840.0f, H = 2160.0f;
-            const float border = 40.0f;
-            level.SetBounds(border, border, W - border * 2, H - border * 2);
+            // Bounds draw even if not set, so I'm just pushing them way outside of the level
+            // area so they don't draw. They're otherwise useless here.
+            level.SetBounds(-1000.0f, -1000.0f, 5840.0f, 4160.0f);
             level.SetSpawn(1920.0f, 1080.0f); // Center screen
 
             // Initialize player
@@ -171,35 +169,19 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             for (const auto& enemy : turret.Enemies()) { enemies.emplace_back(enemy.get()); }
             for (const auto& enemy : chaser.Enemies()) { enemies.emplace_back(enemy.get()); }
 
-            // Update the wait timer
-            waitTimer.Update(deltaTime);
-            
-            // Update the wall cycle timers.
-            wallCycle1.Update(deltaTime);
-            wallCycle2.Update(deltaTime);
-
-            // Because I'm using custom easing functions for wall movement, I'm rebuilding the walls
-            // here every frame instead of using level.AddMovingWall() and level.FixedUpdate(dt).
-
-            // Derive eased alpha from timers
-            if (timerFlip)
-            {
-                alpha1 = 1.0f - Ease::InOut(wallCycle2.getProgress());
-                alpha2 = 1.0f - Ease::InOut(wallCycle1.getProgress());
-            }
-            else
-            {
-                alpha1 = Ease::InOut(wallCycle1.getProgress());
-                alpha2 = Ease::InOut(wallCycle2.getProgress());
-            }
-
             // Build level
             level.Clear();
-            // Because timer update already takes in deltaTime, we don't need to apply dt to alpha while lerping.
-            level.AddWall(std::lerp(480.0f, 2880.0f, alpha1), std::lerp(360.0f, 1440.0f, alpha2), 480.0f, 360.0f);
-            level.AddWall(std::lerp(2880.0f, 480.0f, alpha2), std::lerp(360.0f, 1440.0f, alpha1), 480.0f, 360.0f);
-            level.AddWall(std::lerp(2880.0f, 480.0f, alpha1), std::lerp(1440.0f, 360.0f, alpha2), 480.0f, 360.0f);
-            level.AddWall(std::lerp(480.0f, 2880.0f, alpha2), std::lerp(1440.0f, 360.0f, alpha1), 480.0f, 360.0f);
+
+            const float W = 3840.0f, H = 2160.0f;
+            const float border = 40.0f;
+            level.SetBounds(border, border, W - border * 2, H - border * 2);
+
+            
+            level.AddWall(1100, 400, 400, 300);
+            level.AddWall(2300, 400, 400, 300);
+            level.AddWall(1100, 1600, 1600, 150);
+            level.AddWall(950, 1495, 300, 100);
+            level.AddWall(2550, 1495, 300, 100);
 
             // Update the player
             player.Update();
@@ -213,69 +195,14 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 state = State::Victory;
             }
 
-            // If no wave is active, initialize
-            if (!asteroid.IsRunning() && !turret.IsRunning() && !chaser.IsRunning()) {
-                // Reset moving walls
-                wallCycle1.Stop();
-                wallCycle2.Stop();
-                // Clear projectiles and enemies
-                projectiles.Clear();
-                asteroid.Clear();
-                turret.Clear();
-                chaser.Clear();
-                // Reset player
-                player.Ship().SetVel({ 0.0f, 0.0f });
-                player.Ship().SetPos({ 1920.0f, 1080.0f });
-                player.Ship().SetAngle({ 0.0f });
-                // Start wait timer if it's not already running
-                if (!waitTimer.IsRunning())
-                {
-                    waitTimer.Start();
-                }
-                // Dismiss pre-wave notification
-                if (!notificationDismissed && input.AnyKey()) {
-                    if (waitTimer.IsFinished()) {
-                        notificationDismissed = true;
-                        waitTimer.Stop();
-                    }
-                }
-            }
-
             // On game over, press any key to restart the entire level
             if (player.IsGameOver() && input.AnyKey()) {
                 sceneManager->ChangeScene("SceneLevel3");
             }
 
             // On victory, press any key to continue to the next level
-            if (state == State::Victory && input.AnyKey()) {
+            if (player.IsGameOver() && input.AnyKey()) {
                 sceneManager->ChangeScene("SceneMainMenu");
-            }
-
-            // Alternate the cycle timers
-            // Do this last so it doesn't clip the last timer update.
-            if (wallCycle1.IsFinished())
-            {
-                wallCycle1.Stop();
-                wallCycle2.Reset();
-                wallCycle2.Start();
-                timerFlip = true;
-            }
-            if (wallCycle2.IsFinished())
-            {
-                wallCycle2.Stop();
-                wallCycle1.Reset();
-                wallCycle1.Start();
-                timerFlip = false;
-            }
-
-            //DEBUG CHEATS
-            if (IsKeyPressed(KEY_F7)) {
-                PlayerInvincible = !PlayerInvincible;
-            }
-            if (IsKeyPressed(KEY_F8)) {
-                asteroid.Clear();
-                turret.Clear();
-                chaser.Clear();
             }
 
             // NOTE: If you want to change scenes, do that here using the following code:
@@ -329,10 +256,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 chaser.Stop();
                 // Reset incomplete wave
                 --spawnWave;
-                // Reset walls
-                wallCycle1.Reset();
-                wallCycle2.Stop();
-                timerFlip = false;
+                
                 // Start playing
                 state = State::Playing;
             }
