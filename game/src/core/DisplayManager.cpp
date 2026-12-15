@@ -9,7 +9,7 @@ void DisplayManager::Initialize(int width, int height, const char* title) {
     // Set window flags, starting and minimum window sizes, and window title
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
     InitWindow(1280, 720, title);
-    ToggleBorderlessWindowed();
+    //ToggleBorderlessWindowed();
     SetExitKey(KEY_NULL);
     SetWindowMinSize(640, 360);
 

@@ -302,7 +302,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
 
             // On game over, press any key to restart the entire level
             if (player.IsGameOver() && input.AnyKey()) {
-                sceneManager->ChangeScene("SceneMainMenu");
+                sceneManager->ChangeScene("SceneLevel2");
             }
 
             // On victory, press any key to continue to the next level
