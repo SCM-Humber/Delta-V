@@ -35,14 +35,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
         Spawner chaser;
         Level level;
 
-        // Initialize Timers
-        Timer wallCycle1 = Timer(8.0f);
-        Timer wallCycle2 = Timer(8.0f);
-        bool timerFlip = false;
-
-        // Initialize alpha for wall lerping
-        float alpha1 = 0.0f, alpha2 = 0.0f;
-
         //To make mixed-enemy waves.
         size_t spawnWave = 0;
         bool allWavesFinished = false;
@@ -53,15 +45,25 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             {
                 switch (spawnWave)
                 {
+                   // W = 3840.0f, H = 2160.0f
                 case 0:
                     // Re-initialize the spawners with each wave
                     asteroid = Spawner();
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                    
+                    asteroid.AddSpawnPoint({ 350, 350 });
+                    asteroid.AddSpawnPoint({ 3490, 350 });
+                    asteroid.AddSpawnPoint({ 350, 2110 });
+                    asteroid.AddSpawnPoint({ 3490, 2110 });
+                    turret.AddSpawnPoint({ 150, 1200 });
+                    turret.AddSpawnPoint({ 3690, 1200 });
+                    chaser.AddSpawnPoint({ 950, 1695 });
+                    chaser.AddSpawnPoint({ 2800, 1695 });
                     // Add waves
-                    
+                    asteroid.AddWave({ {{"Medium Asteroid", 8}}, 0.0f, 0.0f });
+                    turret.AddWave({ {{"Turret", 2}}, 0.0f, 0.0f });
+                    chaser.AddWave({ {{"Chaser", 2}}, 0.0f, 0.0f });
                     // Start spawners
                     asteroid.Start();
                     turret.Start();
@@ -75,11 +77,17 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                   
+                    chaser.AddSpawnPoint({ 1920, 250 });
+                    chaser.AddSpawnPoint({ 1920, 1910 });
+                    chaser.AddSpawnPoint({ 400, 250 });
+                    chaser.AddSpawnPoint({ 400, 1080});
+                    chaser.AddSpawnPoint({ 400, 1910});
+                    chaser.AddSpawnPoint({ 3440, 250});
+                    chaser.AddSpawnPoint({ 3440, 1080 });
+                    chaser.AddSpawnPoint({ 3440, 1910 });
                     // Add waves
-                    
+                    chaser.AddWave({ {{"Chaser", 10}}, 0.0f, 0.0f });
                     // Start spawners
-                    turret.Start();
                     chaser.Start();
                     // Increment spawn wave count
                     ++spawnWave;
@@ -90,11 +98,22 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                     turret = Spawner();
                     chaser = Spawner();
                     // Add spawn points
-                    
+                    asteroid.AddSpawnPoint({ 1920, 250 });
+                    asteroid.AddSpawnPoint({ 1920, 1910 });
+                    asteroid.AddSpawnPoint({ 400, 250 });
+                    asteroid.AddSpawnPoint({ 400, 1080 });
+                    asteroid.AddSpawnPoint({ 400, 1910 });
+                    asteroid.AddSpawnPoint({ 3440, 250 });
+                    asteroid.AddSpawnPoint({ 3440, 1080 });
+                    asteroid.AddSpawnPoint({ 3440, 1910 });
+                    turret.AddSpawnPoint({ 150, 150 });
+                    turret.AddSpawnPoint({ 3690, 2010 });
                     // Add waves
-                    
+                    asteroid.AddWave({ {{"Large Asteroid", 20}}, 0.0f, 0.0f });
+                    turret.AddWave({ {{"Turret", 2}}, 0.0f, 0.0f });
                     // Start spawners
                     asteroid.Start();
+                    turret.Start();
                     // Increment spawn wave count
                     ++spawnWave;
                     break;
@@ -117,9 +136,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // area so they don't draw. They're otherwise useless here.
             level.SetBounds(-1000.0f, -1000.0f, 5840.0f, 4160.0f);
             level.SetSpawn(1920.0f, 1080.0f); // Center screen
-
-            // Start first timer
-            wallCycle1.Start();
 
             // Initialize player
             player.NewGame();
@@ -153,25 +169,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             for (const auto& enemy : turret.Enemies()) { enemies.emplace_back(enemy.get()); }
             for (const auto& enemy : chaser.Enemies()) { enemies.emplace_back(enemy.get()); }
 
-            // Update the wall cycle timers.
-            wallCycle1.Update(deltaTime);
-            wallCycle2.Update(deltaTime);
-
-            // Because I'm using custom easing functions for wall movement, I'm rebuilding the walls
-            // here every frame instead of using level.AddMovingWall() and level.FixedUpdate(dt).
-
-            // Derive eased alpha from timers
-            if (timerFlip)
-            {
-                alpha1 = 1.0f - Ease::InOut(wallCycle2.getProgress());
-                alpha2 = 1.0f - Ease::InOut(wallCycle1.getProgress());
-            }
-            else
-            {
-                alpha1 = Ease::InOut(wallCycle1.getProgress());
-                alpha2 = Ease::InOut(wallCycle2.getProgress());
-            }
-
             // Build level
             level.Clear();
 
@@ -179,11 +176,12 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             const float border = 40.0f;
             level.SetBounds(border, border, W - border * 2, H - border * 2);
 
-            // Because timer update already takes in deltaTime, we don't need to apply dt to alpha while lerping.
-            level.AddWall(std::lerp(480.0f, 2880.0f, alpha1), std::lerp(360.0f, 1440.0f, alpha2), 480.0f, 360.0f);
-            level.AddWall(std::lerp(2880.0f, 480.0f, alpha2), std::lerp(360.0f, 1440.0f, alpha1), 480.0f, 360.0f);
-            level.AddWall(std::lerp(2880.0f, 480.0f, alpha1), std::lerp(1440.0f, 360.0f, alpha2), 480.0f, 360.0f);
-            level.AddWall(std::lerp(480.0f, 2880.0f, alpha2), std::lerp(1440.0f, 360.0f, alpha1), 480.0f, 360.0f);
+            
+            level.AddWall(1100, 400, 400, 300);
+            level.AddWall(2300, 400, 400, 300);
+            level.AddWall(1100, 1600, 1600, 150);
+            level.AddWall(950, 1495, 300, 100);
+            level.AddWall(2550, 1495, 300, 100);
 
             // Update the player
             player.Update();
@@ -205,23 +203,6 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             // On victory, press any key to continue to the next level
             if (player.IsGameOver() && input.AnyKey()) {
                 sceneManager->ChangeScene("SceneMainMenu");
-            }
-
-            // Alternate the cycle timers
-            // Do this last so it doesn't clip the last timer update.
-            if (wallCycle1.isFinished())
-            {
-                wallCycle1.Stop();
-                wallCycle2.Reset();
-                wallCycle2.Start();
-                timerFlip = true;
-            }
-            if (wallCycle2.isFinished())
-            {
-                wallCycle2.Stop();
-                wallCycle1.Reset();
-                wallCycle1.Start();
-                timerFlip = false;
             }
 
             // NOTE: If you want to change scenes, do that here using the following code:
@@ -275,10 +256,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 chaser.Stop();
                 // Reset incomplete wave
                 --spawnWave;
-                // Reset walls
-                wallCycle1.Reset();
-                wallCycle2.Stop();
-                timerFlip = false;
+                
                 // Start playing
                 state = State::Playing;
             }
