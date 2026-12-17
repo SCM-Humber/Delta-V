@@ -123,7 +123,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
             const float W = 3840.0f, H = 2160.0f;
             const float border = 40.0f;
             level.SetBounds(border, border, W - border * 2, H - border * 2);
-            level.SetSpawn(1920.0f, 1080.0f); // Center screen
+            level.SetSpawn(1920.0f, 360.0f); // Center screen
 
             // Build level
             level.AddWall(920, 680, 2000, 800);
@@ -184,7 +184,7 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 chaser.Clear();
                 // Reset player
                 player.Ship().SetVel({ 0.0f, 0.0f });
-                player.Ship().SetPos({ 1920.0f, 1080.0f });
+                player.Ship().SetPos({ 1920.0f, 360.0f });
                 player.Ship().SetAngle({ 0.0f });
                 // Start wait timer if it's not already running
                 if (!waitTimer.IsRunning())

@@ -28,9 +28,9 @@ namespace Ease {
 
         // Ease::In to 0.5f, then Ease::Out.
         if (t < 0.5f) {
-            return 0.5f * In(t * 2.0f);
+            return 0.5f * Out(t * 2.0f);
         }
-        return 0.5f + 0.5f * Out((t - 0.5f) * 2.0f);
+        return 0.5f + 0.5f * In((t - 0.5f) * 2.0f);
     }
 
     // Starts fast, slows down in the middle, speeds up to the end
@@ -39,9 +39,9 @@ namespace Ease {
 
         // Ease::Out to 0.5f, then Ease::In.
         if (t < 0.5f) {
-            return 0.5f * Out(t * 2.0f);
+            return 0.5f * In(t * 2.0f);
         }
-        return 0.5f + 0.5f * In((t - 0.5f) * 2.0f);
+        return 0.5f + 0.5f * Out((t - 0.5f) * 2.0f);
     }
 
 }

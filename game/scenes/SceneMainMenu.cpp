@@ -209,10 +209,10 @@ namespace { // Wrap the class in an anonymous namespace so we can re-use a gener
                 DrawRectangle(960, 540, 1920, 1080, Fade(BLACK, 1.0f - Ease::In(animTimer.getProgress())));
                 break;
             case 1:
-                DrawTexture(logo_right, std::lerp(700, 1590, Ease::InOut(animTimer.getProgress())), 581, WHITE);
-                DrawTexture(logo_mask, std::lerp(1240, 590, Ease::InOut(animTimer.getProgress())), 540, WHITE);
+                DrawTexture(logo_right, std::lerp(700, 1590, Ease::OutIn(animTimer.getProgress())), 581, WHITE);
+                DrawTexture(logo_mask, std::lerp(1240, 590, Ease::OutIn(animTimer.getProgress())), 540, WHITE);
                 DrawRectangle(700, 540, 600, 500, BLACK);
-                DrawTexture(logo_left, std::lerp(1330, 680, Ease::InOut(animTimer.getProgress())), 592, WHITE);
+                DrawTexture(logo_left, std::lerp(1330, 680, Ease::OutIn(animTimer.getProgress())), 592, WHITE);
                 break;
             case 2:
                 DrawTexture(logo, 1920 - (logo.width / 2), 500, WHITE);
